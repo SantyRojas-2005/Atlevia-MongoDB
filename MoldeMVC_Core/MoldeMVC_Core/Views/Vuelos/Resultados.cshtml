@@ -1,0 +1,60 @@
+@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Resultados de vuelos }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Resultados y Horarios</span>
+            <h1 class="h3 text-altevia-blue mb-1">Resultados de vuelos</h1>
+            <p class="text-muted mb-0">
+                <strong>@Model.OrigenNombre</strong> → <strong>@Model.DestinoNombre</strong> ·
+                Fecha: <strong>@Model.FechaBusqueda.ToString("dd/MM/yyyy")</strong> ·
+                <strong>@Model.CantidadPasajeros</strong> pasajero(s)
+            </p>
+        </div>
+        <a asp-action="Buscar"
+           asp-route-origen="@Model.OrigenBusqueda"
+           asp-route-destino="@Model.DestinoBusqueda"
+           asp-route-fecha="@Model.FechaBusqueda.ToString("yyyy-MM-dd")"
+           asp-route-pasajeros="@Model.CantidadPasajeros"
+           class="btn btn-outline-gold">Modificar búsqueda</a>
+    </div>
+
+    <div class="card card-reserva p-3 mb-4">
+        <form asp-action="Resultados" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="origen" value="@Model.OrigenBusqueda" />
+            <input type="hidden" name="destino" value="@Model.DestinoBusqueda" />
+            <input type="hidden" name="fecha" value="@Model.FechaBusqueda.ToString("yyyy-MM-dd")" />
+            <input type="hidden" name="pasajeros" value="@Model.CantidadPasajeros" />
+            <div class="col-md-4">
+                <label class="form-label">Filtro de horario (opcional)</label>
+                <select name="filtroHorario" asp-items="Model.OpcionesHorario" asp-for="FiltroHorario" class="form-select" onchange="this.form.submit()"></select>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeInformativo))
+    {
+        <div class="alert alert-info" role="alert">@Model.MensajeInformativo</div>
+    }
+
+    @if (Model.OpcionesItinerario.Count == 0)
+    {
+        <div class="card card-reserva p-5 text-center">
+            <h2 class="h5 text-altevia-blue mb-2">No hay vuelos para los criterios seleccionados</h2>
+            <p class="text-muted small mb-4">Verifique los días autorizados de operación o seleccione una nueva fecha.</p>
+            <div>
+                <a asp-action="Buscar" asp-route-origen="@Model.OrigenBusqueda" asp-route-destino="@Model.DestinoBusqueda" class="btn btn-altevia">Modificar búsqueda</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        foreach (var op in Model.OpcionesItinerario)
+        {
+            <partial name="_TarjetaVuelo" model="Tuple.Create(op, Model.CantidadPasajeros)" />
+        }
+        <p class="small text-muted mt-3">La disponibilidad se verificará nuevamente para la fecha y el vuelo seleccionados al confirmar la reserva.</p>
+    }
+</div>

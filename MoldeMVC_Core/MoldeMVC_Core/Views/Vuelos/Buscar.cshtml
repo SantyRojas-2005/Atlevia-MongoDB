@@ -1,0 +1,84 @@
+@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Búsqueda de vuelos }
+
+<div class="container py-5">
+    <div class="mb-4">
+        <span class="badge-altevia-gold mb-2 d-inline-block">Consulta de Itinerarios</span>
+        <h1 class="h3 text-altevia-blue mb-1">Buscar vuelos</h1>
+        <p class="text-muted small mb-0">Seleccione origen, destino, fecha de operación y cantidad de pasajeros (máximo 7 por aeronave).</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeInformativo))
+    {
+        <div class="alert alert-info" role="alert">@Model.MensajeInformativo</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card card-reserva p-4">
+                <form asp-controller="Vuelos" asp-action="Resultados" method="get" data-disable-on-submit="true">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="buscarOrigen" class="form-label">Origen <span class="text-danger">*</span></label>
+                            <select name="origen" asp-for="OrigenBusqueda" asp-items="Model.AeropuertosOrigen" id="buscarOrigen"
+                                    class="form-select" data-origen-selector="true" data-destino-target="#buscarDestino"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="buscarDestino" class="form-label">Destino <span class="text-danger">*</span></label>
+                            <select name="destino" asp-for="DestinoBusqueda" asp-items="Model.AeropuertosDestino" id="buscarDestino" class="form-select"></select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="buscarFecha" class="form-label">Fecha <span class="text-danger">*</span></label>
+                            <input id="buscarFecha" name="fecha" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@Model.FechaBusqueda.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-6">
+                            <label for="buscarPasajeros" class="form-label">Pasajeros (1 a 7) <span class="text-danger">*</span></label>
+                            <input id="buscarPasajeros" name="pasajeros" type="number" min="1" max="7" class="form-control" value="@Model.CantidadPasajeros" />
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Buscando vuelos…">Buscar</button>
+                        <a asp-action="Buscar" class="btn btn-outline-secondary px-4 py-2 text-uppercase small">Limpiar filtros</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-reserva p-4 h-100">
+                <h2 class="h6 text-altevia-blue mb-3">Días y frecuencias de operación</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ruta</th>
+                                <th>Días</th>
+                                <th>Salidas</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in Model.HorariosOperacion)
+                            {
+                                <tr>
+                                    <td>@h.Ruta</td>
+                                    <td>@h.Dias</td>
+                                    <td>@h.Horarios</td>
+                                </tr>
+                            }
+                            <tr>
+                                <td>Quito (UIO) ↔ Galápagos (GPS) (bloque integral · escala fija 1h GYE)</td>
+                                <td>Dom</td>
+                                <td>09:00–13:00 / 15:00–19:00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="small text-muted mt-3 mb-0">
+                    Nota: Por seguridad operacional no se permiten consultas ni reservas en fechas pasadas. Puede consultar fechas vigentes según las frecuencias anteriores o generar nuevas programaciones desde <strong>Administración → Vuelos e Itinerarios</strong>.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

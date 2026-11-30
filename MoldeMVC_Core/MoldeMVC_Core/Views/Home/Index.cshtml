@@ -1,0 +1,86 @@
+﻿@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Inicio }
+
+<section class="hero-altevia">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-6">
+                <span class="text-altevia-gold text-uppercase small ls-2 d-block mb-2">ALTÉVIA · Beyond the Horizon</span>
+                <h1 class="display-5 fw-light text-white mb-3">Vuela a tu próximo destino</h1>
+                <p class="lead text-white-50 mb-4">
+                    Viajes privados con atención personalizada a bordo de nuestra flota Embraer Phenom 300E de siete plazas ejecutivas.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-altevia">Explorar vuelos</a>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-gold">Iniciar sesión</a>
+                    }
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card card-reserva p-4 text-dark">
+                    <h2 class="h5 text-altevia-blue mb-3">Encuentra tu vuelo</h2>
+                    <form asp-controller="Vuelos" asp-action="Resultados" method="get" data-disable-on-submit="true">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="homeOrigen" class="form-label">Origen <span class="text-danger">*</span></label>
+                                <select name="origen" asp-for="OrigenBusqueda" asp-items="Model.AeropuertosOrigen" id="homeOrigen"
+                                        class="form-select" data-origen-selector="true" data-destino-target="#homeDestino"></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="homeDestino" class="form-label">Destino <span class="text-danger">*</span></label>
+                                <select name="destino" asp-for="DestinoBusqueda" asp-items="Model.AeropuertosDestino" id="homeDestino" class="form-select"></select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="homeFecha" class="form-label">Fecha de salida <span class="text-danger">*</span></label>
+                                <input id="homeFecha" name="fecha" type="date" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" value="@Model.FechaBusqueda.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="homePasajeros" class="form-label">Pasajeros (1–7) <span class="text-danger">*</span></label>
+                                <input id="homePasajeros" name="pasajeros" type="number" min="1" max="7" class="form-control" value="@Model.CantidadPasajeros" />
+                            </div>
+                        </div>
+                        <div class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <small class="text-muted">Horarios sujetos a la programación establecida y disponibilidad real.</small>
+                            <button type="submit" class="btn btn-altevia" data-loading-text="Buscando…">Buscar vuelos</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <span class="text-altevia-gold text-uppercase small ls-2">Rutas Regulares</span>
+                <h2 class="h3 text-altevia-blue mb-0">Destinos desde Quito</h2>
+            </div>
+            <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-outline-gold btn-sm">Ver todos los vuelos</a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var dest in Model.DestinosResumen)
+            {
+                <div class="col-md-4">
+                    <div class="card card-reserva p-4 h-100">
+                        <span class="badge-altevia-gold align-self-start mb-3">@dest.CodigoIATA</span>
+                        <h3 class="h5 text-altevia-blue">@dest.Titulo</h3>
+                        <p class="small text-muted mb-2">@dest.Subtitulo</p>
+                        <p class="small mb-3"><strong>Operación:</strong> @dest.DiasOperacion</p>
+                        <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                            <span class="fw-semibold text-altevia-blue">Desde @dest.TarifaTexto</span>
+                            <a asp-controller="Vuelos" asp-action="Buscar" asp-route-origen="UIO" asp-route-destino="@dest.CodigoIATA"
+                               class="btn btn-sm btn-altevia px-3 py-2">Buscar</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
