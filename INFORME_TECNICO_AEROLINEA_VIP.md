@@ -1,18 +1,18 @@
 <div class="cover-page">
 
-# UNIVERSIDAD / FACULTAD · PRIMERA ENTREGA — SEGUNDO PARCIAL
+# DESARROLLO INTEGRAL DE UN SISTEMA WEB MONOLÍTICO PARA LA COMPRA, RESERVA Y ADMINISTRACIÓN DE PASAJES DE UNA AEROLÍNEA VIP
 
-## Proyecto: Sistema Web Monolítico Aerolínea VIP (**ALTÉVIA**)
+## Primera Entrega — Segundo Parcial
 
-- **Asignatura:** Desarrollo Web (ASP.NET Core MVC)
-- **Grupo:** Grupo 03
-- **Integrantes (completar nombres completos antes de entrega):**
-  - `[Integrante 1 — Nombre completo]`
-  - `[Integrante 2 — Nombre completo]`
-  - `[Integrante 3 — Nombre completo]`
-  - `[Integrante 4 — Nombre completo]`
-- **Fecha de entrega:** 30 de noviembre de 2026 (versión actualizada)
-- **Stack tecnológico:** ASP.NET Core 9.0 MVC (`net9.0`), Entity Framework Core (SQL Server `AerolineaCore_Identity`), MongoDB (`AerolineaVIP_MongoBD`, `MongoDB.Driver 3.14.1`), ASP.NET Core Identity, login federado Microsoft + Google, Bootstrap 5
+| | |
+| :--- | :--- |
+| **Institución:** | Universidad de las Fuerzas Armadas ESPE |
+| **Carrera:** | Ingeniería en Tecnologías de la Información |
+| **Asignatura:** | Desarrollo Web |
+| **Docente:** | Juan Fernando Galarraga |
+| **Grupo 03:** | Peñaherrera Rojas Jhaldry Santiago<br>Pinto Segovia Diego Xavier |
+| **Lugar:** | Ecuador |
+| **Fecha:** | 27 de noviembre de 2026 |
 
 </div>
 
@@ -22,7 +22,7 @@
 
 **Proyecto:** Sistema Web Monolítico para Compra, Reserva y Administración de Pasajes de Aerolínea VIP (`MoldeMVC_Core`)  
 **Framework y Plataforma:** ASP.NET Core 9.0 MVC (`net9.0`), Entity Framework Core (SQL Server), MongoDB.Driver `3.14.1`, ASP.NET Core Identity, Microsoft.AspNetCore.Authentication.MicrosoftAccount `9.0.23`, Microsoft.AspNetCore.Authentication.Google `9.0.*`, Bootstrap 5, jQuery  
-**Fecha del informe:** 30 de noviembre de 2026 (actualiza la versión del 28 de noviembre de 2026)  
+**Fecha del informe:** 27 de noviembre de 2026  
 
 ---
 
@@ -36,8 +36,8 @@ Durante el desarrollo y cierre técnico se cumplieron todas las directrices arqu
 - Ausencia total de capas clásicas de persistencia (`Persistence/` / `Repositories/`) y carpetas separadas de validaciones (`Validaciones/`).
 - Ejecución 100 % asíncrona (`async`/`await`) en controladores, consultas de base de datos e inicialización de roles.
 - Inicio de sesión federado con **dos proveedores externos: Microsoft y Google** (OAuth 2.0), ambos integrados con ASP.NET Core Identity y con asignación automática del rol `Cliente` a las cuentas nuevas (ver sección 6).
-- Correcciones posteriores a la revisión técnica del 30 de noviembre: bloqueo de cancelaciones sobre vuelos ya realizados o con check-in completado, control de concurrencia al confirmar asientos, almacenamiento de nombres y apellidos del usuario y textos de pantalla neutrales respecto al proveedor externo (ver sección 12).
-- Compilación limpia (`0 Advertencia(s)`, `0 Errores`) y, en la versión del 28 de noviembre, validación funcional en vivo frente a SQL Server y MongoDB locales en **45 verificaciones HTTP E2E consecutivas aprobadas**, cubriendo CRUD completo de entidades administrables, generación dinámica de vuelos futuros en el script de datos y todas las políticas de Decisiones Pendientes (`DP-01` a `DP-15`).
+- Correcciones posteriores a la revisión técnica final: bloqueo de cancelaciones sobre vuelos ya realizados o con check-in completado, control de concurrencia al confirmar asientos, almacenamiento de nombres y apellidos del usuario y textos de pantalla neutrales respecto al proveedor externo (ver sección 12).
+- Compilación limpia (`0 Advertencia(s)`, `0 Errores`) y, en la versión preliminar, validación funcional en vivo frente a SQL Server y MongoDB locales en **45 verificaciones HTTP E2E consecutivas aprobadas**, cubriendo CRUD completo de entidades administrables, generación dinámica de vuelos futuros en el script de datos y todas las políticas de Decisiones Pendientes (`DP-01` a `DP-15`).
 
 ---
 
@@ -298,7 +298,7 @@ dotnet build "Proyecto Aerolinea\MoldeMVC_Core\MoldeMVC_Core\MoldeMVC_Core.cspro
 - **Resultado:** `Compilación correcta. 0 Advertencia(s), 0 Errores` (`Tiempo transcurrido 00:00:08.00` tras la incorporación del CRUD completo de entidades administrables y fechas dinámicas `DateTime.Today`).
 - **Auditoría estática posterior al último cambio (`162` archivos `.cs` y `.cshtml` inspeccionados):** `VM_FILES=0`, `VM_REFS=0`, `VIEWDATA=0`, `VIEWBAG=0`, `TEMPDATA_APP=0` (`TEMPDATA_ALL=16` exclusivos en `Manage/*` y `ConfirmEmail*`), `BLOCKING=0`.
 
-> **Nota sobre la versión del 30 de noviembre:** la compilación y las 45 pruebas E2E descritas en esta sección se ejecutaron sobre la versión del 28 de noviembre. Los cambios posteriores (login con Google, bloqueo de cancelaciones, control de concurrencia y nombres de usuario) se revisaron mediante lectura del código; las pruebas que deben repetirse sobre la versión final se listan en la sección 11.1.
+> **Nota sobre la versión final:** la compilación y las 45 pruebas E2E descritas en esta sección se ejecutaron sobre la versión preliminar. Los cambios posteriores (login con Google, bloqueo de cancelaciones, control de concurrencia y nombres de usuario) se revisaron mediante lectura del código; las pruebas que deben repetirse sobre la versión final se listan en la sección 11.1.
 
 ### Pruebas funcionales y E2E en vivo contra Kestrel (`http://127.0.0.1:5199`)
 Se ejecutó la batería automatizada HTTP con sesión de cookies y tokens antifalsificación (`__RequestVerificationToken`) tras reiniciar la base MongoDB desde los scripts oficiales (`01_Estructura_AerolineaVIP_Mongo.js` + `02_Datos_AerolineaVIP_Mongo.js`) frente a la aplicación conectada a SQL Server (`AerolineaCore_Identity`) y MongoDB (`AerolineaVIP_MongoBD`) locales: **45 de 45 verificaciones aprobadas (`PASS`)**:
@@ -310,7 +310,7 @@ Se ejecutó la batería automatizada HTTP con sesión de cookies y tokens antifa
 
 ---
 
-### 11.1 Pruebas a repetir sobre la versión del 30 de noviembre
+### 11.1 Pruebas a repetir sobre la versión final
 
 | # | Prueba | Resultado esperado |
 | :--- | :--- | :--- |
@@ -334,7 +334,7 @@ Se ejecutó la batería automatizada HTTP con sesión de cookies y tokens antifa
 3. **Nomenclatura explícita en formularios GET de filtro:** Al sustituir los ViewModels por entidades con propiedades de filtro (`FiltroFechaDesde`, `FiltroBuscar`, `OrigenBusqueda`), los formularios `method="get"` mantuvieron atributos `name="..."` explícitos coincidentes con los parámetros de acción del controlador para garantizar el enlazamiento automático en consultas y paginación.
 4. **Restricción del sandbox en sockets `127.0.0.1`:** El entorno aislado bloqueó conexiones locales (`EACCES 127.0.0.1:27017`) y lecturas de configuración global de NuGet; se resolvió compilando en modo `--no-restore` dentro del sandbox y ejecutando la suite HTTP E2E fuera del sandbox contra los servicios locales.
 
-5. **Cancelación de reservas de vuelos ya realizados (revisión del 30 de noviembre):** la regla de 24 horas solo se evaluaba cuando la salida estaba en el futuro, por lo que una reserva de un vuelo ya realizado podía cancelarse y generar Nota de Crédito. Se agregó `MotivoNoCancelablePorVueloOCheckIn` en `ReservasController_Validaciones.cs`, aplicado tanto en `SolicitarCancelacion` como en `PoblarGestionarReservaAsync`, que bloquea la cancelación si algún vuelo ya salió o está `COMPLETADO`, o si algún pasajero completó el check-in.
+5. **Cancelación de reservas de vuelos ya realizados (revisión técnica final):** la regla de 24 horas solo se evaluaba cuando la salida estaba en el futuro, por lo que una reserva de un vuelo ya realizado podía cancelarse y generar Nota de Crédito. Se agregó `MotivoNoCancelablePorVueloOCheckIn` en `ReservasController_Validaciones.cs`, aplicado tanto en `SolicitarCancelacion` como en `PoblarGestionarReservaAsync`, que bloquea la cancelación si algún vuelo ya salió o está `COMPLETADO`, o si algún pasajero completó el check-in.
 6. **Asignación simultánea del mismo asiento:** la colección `asignaciones` no tiene índice único por vuelo y asiento, así que dos confirmaciones simultáneas podían pasar la validación a la vez. Se serializó la confirmación con `SemaphoreSlim` en `ReservasController_Flujo.cs`.
 7. **Nombres y apellidos del registro no se guardaban:** el formulario los exigía pero `IdentityUser` no tiene esos campos. Se creó `Data/NombreUsuario.cs`, que los guarda como claims `GivenName` y `Surname` en el registro tradicional y en el federado, y `_LoginPartial.cshtml` muestra el nombre completo.
 8. **Textos atados a Microsoft:** `Login.cshtml`, `Register.cshtml` y `ExternalLogin.cshtml.cs` mencionaban solo «Microsoft Entra ID» o «Usuario Microsoft». Ahora los textos se generan a partir de los proveedores activos.
