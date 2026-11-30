@@ -1,0 +1,114 @@
+@model MoldeMVC_Core.Models.Asignacion
+
+@section Title { Check-in en línea }
+
+<div class="container py-5">
+    <div class="mb-4">
+        <span class="badge-altevia-gold mb-2 d-inline-block">Check-in en línea</span>
+        <h1 class="h3 text-altevia-blue mb-1">Check-in en línea</h1>
+        <p class="text-muted small mb-0">Localice su reserva pagada para registrar el embarque de sus pasajeros (habilitado entre 48 horas y 2 horas antes del despegue programado).</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success" role="alert">@Model.MensajeExito</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+    }
+
+    <div class="card card-reserva p-4 mb-4">
+        <h2 class="h6 text-altevia-blue mb-3">1. Localizar reserva</h2>
+        <form asp-action="Buscar" method="post" data-disable-on-submit="true">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label asp-for="FiltroCodigoReserva" class="form-label">Código de reserva <span class="text-danger">*</span></label>
+                    <input asp-for="FiltroCodigoReserva" class="form-control" placeholder="RV00000000" />
+                    <span asp-validation-for="FiltroCodigoReserva" class="text-danger small"></span>
+                </div>
+                <div class="col-md-5">
+                    <label asp-for="FiltroNumeroDocumento" class="form-label">Número de documento del pasajero <span class="text-danger">*</span></label>
+                    <input asp-for="FiltroNumeroDocumento" class="form-control" placeholder="Cédula o pasaporte" />
+                    <span asp-validation-for="FiltroNumeroDocumento" class="text-danger small"></span>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-altevia w-100" data-loading-text="Buscando…">Iniciar check-in</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.BusquedaRealizada && Model.AsignacionesCheckIn.Count > 0)
+    {
+        <div class="card card-reserva p-4">
+            <h2 class="h6 text-altevia-blue mb-3">2. Pasajeros y tramos (@Model.FiltroCodigoReserva)</h2>
+            <form asp-action="Confirmar" method="post" data-disable-on-submit="true">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="filtroCodigoReserva" value="@Model.FiltroCodigoReserva" />
+                <input type="hidden" name="filtroNumeroDocumento" value="@Model.FiltroNumeroDocumento" />
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th></th>
+                                <th>Pasajero</th>
+                                <th>Vuelo</th>
+                                <th>Ruta</th>
+                                <th>Fecha / Hora</th>
+                                <th>Asiento</th>
+                                <th>Elegibilidad</th>
+                                <th>Check-in</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.AsignacionesCheckIn)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (item.ElegibleCheckIn)
+                                        {
+                                            <input type="checkbox" class="form-check-input" name="asignacionesSeleccionadas" value="@item._id" />
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                    <td class="fw-semibold">@(item.PasajeroAsociado?.NombreCompleto ?? "—")</td>
+                                    <td>@(item.VueloAsociado?.CodigoVuelo ?? "—")</td>
+                                    <td>@(item.VueloAsociado?.RutaLocalidadesTexto ?? "—")</td>
+                                    <td>@(item.VueloAsociado?.FechaTexto ?? "—") · @(item.VueloAsociado?.HorarioTexto ?? "—")</td>
+                                    <td><span class="badge bg-dark text-warning">@item.CodigoAsiento</span></td>
+                                    <td>
+                                        <span class="badge @(item.ElegibleCheckIn ? "bg-success" : "bg-secondary")">@item.MotivoElegibilidad</span>
+                                    </td>
+                                    <td>
+                                        @item.EstadoCheckInTexto
+                                        @if (!string.IsNullOrEmpty(item.FechaCheckInTexto))
+                                        {
+                                            <div class="small text-muted">@item.FechaCheckInTexto</div>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                @if (Model.AsignacionesCheckIn.Any(i => i.ElegibleCheckIn))
+                {
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Registrando check-in…">Confirmar check-in</button>
+                    </div>
+                }
+            </form>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

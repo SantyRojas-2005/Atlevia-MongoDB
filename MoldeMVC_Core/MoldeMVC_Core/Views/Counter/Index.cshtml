@@ -1,0 +1,112 @@
+@model MoldeMVC_Core.Models.Reserva
+
+@section Title { Asistencia de Counter }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Mostrador Autorizado</span>
+            <h1 class="h3 text-altevia-blue mb-0">Asistencia de Counter</h1>
+        </div>
+        <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-altevia">Nueva reserva asistida</a>
+    </div>
+
+    <div class="card card-reserva p-4 mb-4">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label for="codigoReserva" class="form-label">Código de reserva</label>
+                <input id="codigoReserva" name="codigoReserva" value="@Model.FiltroCodigoReserva" class="form-control" placeholder="RV00000001" />
+            </div>
+            <div class="col-md-5">
+                <label for="numeroDocumento" class="form-label">Cédula o pasaporte del pasajero</label>
+                <input id="numeroDocumento" name="numeroDocumento" value="@Model.FiltroNumeroDocumento" class="form-control" placeholder="1710000001" />
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-altevia w-100">Consultar</button>
+            </div>
+        </form>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeInfo))
+    {
+        <div class="alert alert-info">@Model.MensajeInfo</div>
+    }
+
+    <div class="card card-reserva p-4 mb-4">
+        <h2 class="h6 text-altevia-blue mb-3">@(Model.BusquedaRealizada ? "Resultados de búsqueda" : "Últimas reservas registradas")</h2>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Titular</th>
+                        <th>Fecha viaje</th>
+                        <th>Ruta</th>
+                        <th>Pasajeros</th>
+                        <th>Reserva</th>
+                        <th>Compra</th>
+                        <th>Total</th>
+                        <th class="text-end">Asistencia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.ListadoReservas)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-altevia-blue">@r.CodigoTexto</td>
+                            <td>@r.TitularNombre</td>
+                            <td>@r.FechaViajeTexto</td>
+                            <td>@r.RutaResumen</td>
+                            <td>@r.CantidadPasajeros</td>
+                            <td><span class="badge @r.EstadoBadge">@r.estado</span></td>
+                            <td><span class="badge @r.EstadoCompraBadge">@r.EstadoCompra</span></td>
+                            <td>@r.TotalTexto</td>
+                            <td class="text-end">
+                                <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@r._id" class="btn btn-sm btn-outline-secondary">Gestionar</a>
+                                @if (r.PuedePagar)
+                                {
+                                    <a asp-controller="Compras" asp-action="Pagar" asp-route-id="@r._id" class="btn btn-sm btn-altevia ms-1">Cobrar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card card-reserva p-4">
+        <h2 class="h6 text-altevia-blue mb-3">Vuelos activos en programación</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Vuelo</th>
+                        <th>Fecha</th>
+                        <th>Ruta</th>
+                        <th>Horario</th>
+                        <th>Aeronave</th>
+                        <th>Disponibilidad</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var v in Model.VuelosProximos)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@v.CodigoVuelo</td>
+                            <td>@v.FechaTexto</td>
+                            <td>@v.RutaTexto</td>
+                            <td>@v.HorarioTexto</td>
+                            <td>@(v.aeronave?.matricula ?? "Sin asignar")</td>
+                            <td><span class="badge @v.ClaseDisponibilidad">@v.DisponibilidadTexto</span></td>
+                            <td class="text-end">
+                                <a asp-controller="Vuelos" asp-action="Disponibilidad" asp-route-id="@v._id" class="btn btn-sm btn-outline-gold py-1 px-2">Mapa</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
