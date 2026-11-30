@@ -1,0 +1,173 @@
+@model MoldeMVC_Core.Models.Pasajero
+
+@section Title { Gestión de usuarios, pasajeros y reservas }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Operación</span>
+            <h1 class="h3 text-altevia-blue mb-0">Gestión de usuarios, pasajeros y reservas</h1>
+        </div>
+        <div class="d-flex gap-2">
+            @if (User.TienePermiso(RolesUsuarios.PermisoCreate))
+            {
+                <a asp-action="CrearPasajero" class="btn btn-altevia">Nuevo pasajero</a>
+            }
+            <a asp-controller="GestionUsuariosPermisos" asp-action="Index" class="btn btn-outline-gold">Gestión de Usuarios y Permisos</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success">@Model.MensajeExito</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger">@Model.MensajeError</div>
+    }
+
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "pasajeros" ? "active fw-semibold" : "")" asp-action="Gestion" asp-route-tab="pasajeros">Pasajeros</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "reservas" ? "active fw-semibold" : "")" asp-action="Gestion" asp-route-tab="reservas">Reservas</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "usuarios" ? "active fw-semibold" : "")" asp-action="Gestion" asp-route-tab="usuarios">Usuarios (Identity)</a></li>
+    </ul>
+
+    <div class="card card-reserva p-3 mb-4">
+        <form asp-action="Gestion" method="get" class="row g-2 align-items-end">
+            <input type="hidden" name="tab" value="@Model.TabActivo" />
+            <div class="col-md-6">
+                <label class="form-label">Buscar</label>
+                <input type="text" name="buscar" value="@Model.FiltroBuscar" class="form-control" placeholder="Documento, nombre, código de reserva o usuario…" />
+            </div>
+            @if (Model.TabActivo == "reservas")
+            {
+                <div class="col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="Todos" selected="@(Model.FiltroEstado == "Todos")">Todos</option>
+                        <option value="PENDIENTE" selected="@(Model.FiltroEstado == "PENDIENTE")">Pendiente</option>
+                        <option value="CONFIRMADA" selected="@(Model.FiltroEstado == "CONFIRMADA")">Confirmada</option>
+                        <option value="CANCELADA" selected="@(Model.FiltroEstado == "CANCELADA")">Cancelada</option>
+                        <option value="EXPIRADA" selected="@(Model.FiltroEstado == "EXPIRADA")">Expirada</option>
+                    </select>
+                </div>
+            }
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-altevia w-100">Consultar</button>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.TabActivo == "pasajeros")
+    {
+        <div class="card card-reserva p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Documento</th>
+                            <th>Nombres y apellidos</th>
+                            <th>Correo</th>
+                            <th>Teléfono</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.ListadoPasajeros)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.DocumentoTexto</td>
+                                <td>@p.NombreCompleto</td>
+                                <td>@p.CorreoTexto</td>
+                                <td>@p.TelefonoTexto</td>
+                                <td class="text-end">
+                                    <a asp-action="DetallePasajero" asp-route-id="@p._id" class="btn btn-sm btn-outline-gold">Detalle</a>
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                                    {
+                                        <a asp-action="EditarPasajero" asp-route-id="@p._id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    }
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                                    {
+                                        <a asp-action="EliminarPasajero" asp-route-id="@p._id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.TabActivo == "reservas")
+    {
+        <div class="card card-reserva p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Titular</th>
+                            <th>Fecha viaje</th>
+                            <th>Ruta</th>
+                            <th>Reserva</th>
+                            <th>Compra</th>
+                            <th>Total</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.ListadoReservas)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-altevia-blue">@r.CodigoTexto</td>
+                                <td>@r.TitularNombre</td>
+                                <td>@r.FechaViajeTexto</td>
+                                <td>@r.RutaResumen</td>
+                                <td><span class="badge @r.EstadoBadge">@r.estado</span></td>
+                                <td><span class="badge @r.EstadoCompraBadge">@r.EstadoCompra</span></td>
+                                <td>@r.TotalTexto</td>
+                                <td class="text-end">
+                                    <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@r._id" class="btn btn-sm btn-outline-secondary">Gestionar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card card-reserva p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Correo</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Reservas</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in Model.ListadoUsuarios)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@u.UserName</td>
+                                <td>@u.Email</td>
+                                <td><span class="badge bg-dark text-warning">@u.RolPrincipal</span></td>
+                                <td><span class="badge @u.EstadoBadge">@u.EstadoTexto</span></td>
+                                <td>@u.CantidadReservas</td>
+                                <td class="text-end">
+                                    <a asp-controller="GestionUsuariosPermisos" asp-action="EditarUsuario" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary">Administrar</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

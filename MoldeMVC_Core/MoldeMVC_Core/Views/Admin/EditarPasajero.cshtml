@@ -1,0 +1,101 @@
+@model MoldeMVC_Core.Models.Pasajero
+
+@section Title { Editar pasajero }
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-reserva p-4">
+                <h1 class="h4 text-altevia-blue mb-3">Editar pasajero</h1>
+                <form asp-action="EditarPasajero" asp-route-id="@Model._id" method="post" data-disable-on-submit="true">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="_id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-5">
+                            <label asp-for="tipoDocumentoCodigo" class="form-label">Tipo de documento <span class="text-danger">*</span></label>
+                            <select asp-for="tipoDocumentoCodigo" asp-items="Model.ListaTiposDocumento" class="form-select"></select>
+                        </div>
+                        <div class="col-md-7">
+                            <label asp-for="numeroDocumento" class="form-label">Número de documento <span class="text-danger">*</span></label>
+                            <input asp-for="numeroDocumento" class="form-control" />
+                            <span asp-validation-for="numeroDocumento" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="nombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                            <input asp-for="nombres" class="form-control" />
+                            <span asp-validation-for="nombres" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                            <input asp-for="apellidos" class="form-control" />
+                            <span asp-validation-for="apellidos" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="fechaNacimiento" class="form-label">Fecha nacimiento</label>
+                            <input asp-for="fechaNacimiento" type="date" class="form-control" value="@Model.fechaNacimiento?.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="correo" class="form-label">Correo</label>
+                            <input asp-for="correo" class="form-control" />
+                            <span asp-validation-for="correo" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="telefono" class="form-label">Teléfono</label>
+                            <input asp-for="telefono" class="form-control" />
+                            <span asp-validation-for="telefono" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Guardando…">Guardar cambios</button>
+                        <a asp-action="Gestion" asp-route-tab="pasajeros" class="btn btn-outline-secondary">Volver</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card card-reserva p-4 h-100">
+                <h2 class="h5 text-altevia-blue mb-3">Historial de viajes (@Model.Viajes.Count)</h2>
+                @if (Model.Viajes.Count == 0)
+                {
+                    <p class="text-muted small mb-0">Sin viajes registrados.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Vuelo</th>
+                                    <th>Fecha</th>
+                                    <th>Ruta</th>
+                                    <th>Asiento</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model.Viajes)
+                                {
+                                    <tr>
+                                        <td>@v.CodigoVuelo</td>
+                                        <td>@v.FechaTexto</td>
+                                        <td>@v.Ruta</td>
+                                        <td>@v.Asiento</td>
+                                        <td>@v.Estado</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

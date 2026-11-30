@@ -1,0 +1,77 @@
+@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Detalle del vuelo }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge-altevia-gold mb-2 d-inline-block">Vuelo · @Model.CodigoVuelo</span>
+                        <h1 class="h3 text-altevia-blue mb-0">@Model.RutaTexto</h1>
+                    </div>
+                    <span class="badge @Model.EstadoBadge">@Model.estado</span>
+                </div>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-3 text-muted">Fecha</dt>
+                    <dd class="col-sm-9">@Model.DiaTexto @Model.FechaTexto</dd>
+                    <dt class="col-sm-3 text-muted">Horario</dt>
+                    <dd class="col-sm-9">@Model.HorarioTexto</dd>
+                    <dt class="col-sm-3 text-muted">Origen</dt>
+                    <dd class="col-sm-9">@Model.OrigenTexto</dd>
+                    <dt class="col-sm-3 text-muted">Destino</dt>
+                    <dd class="col-sm-9">@Model.DestinoTexto</dd>
+                    <dt class="col-sm-3 text-muted">Precio</dt>
+                    <dd class="col-sm-9 fw-semibold">@Model.PrecioTexto USD</dd>
+                    <dt class="col-sm-3 text-muted">Aeronave</dt>
+                    <dd class="col-sm-9">@Model.AeronaveTexto</dd>
+                    <dt class="col-sm-3 text-muted">Disponibilidad</dt>
+                    <dd class="col-sm-9"><span class="badge @Model.ClaseDisponibilidad">@Model.DisponibilidadTexto</span></dd>
+                </dl>
+
+                <h2 class="h6 text-altevia-blue mb-2">Asientos de cabina (7 plazas Phenom 300E)</h2>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Asiento</th>
+                                <th>Ubicación</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var asiento in Model.Asientos)
+                            {
+                                var badgeAsiento = asiento.EstadoVisual switch
+                                {
+                                    "OCUPADO" => "bg-danger",
+                                    "RESERVADO" => "bg-warning text-dark",
+                                    _ => "bg-success"
+                                };
+                                <tr>
+                                    <td class="fw-semibold">@asiento.Codigo</td>
+                                    <td>@asiento.Ubicacion</td>
+                                    <td><span class="badge @badgeAsiento">@asiento.EstadoTexto</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="EditarVuelo" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="EliminarVuelo" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Vuelos" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
