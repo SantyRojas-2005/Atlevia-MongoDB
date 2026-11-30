@@ -1,0 +1,227 @@
+@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Administración de vuelos e itinerarios }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Operaciones</span>
+            <h1 class="h3 text-altevia-blue mb-0">Administración de vuelos e itinerarios</h1>
+        </div>
+        <div class="d-flex gap-2">
+            @if (User.TienePermiso(RolesUsuarios.PermisoCreate))
+            {
+                <a asp-action="CrearVuelo" class="btn btn-altevia">Nuevo vuelo</a>
+            }
+            <a asp-action="Index" class="btn btn-outline-secondary">Dashboard</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success">@Model.MensajeExito</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger">@Model.MensajeError</div>
+    }
+    @if (Model.ConflictosDetectados.Count > 0)
+    {
+        <div class="alert alert-warning small">
+            <strong>Conflictos horarios detectados:</strong>
+            <ul class="mb-0 mt-1">
+                @foreach (var c in Model.ConflictosDetectados)
+                {
+                    <li>@c</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <ul class="nav nav-tabs mb-4" role="tablist">
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "vuelos" ? "active fw-semibold" : "")" asp-action="Vuelos" asp-route-tab="vuelos">Vuelos por fecha</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "frecuencias" ? "active fw-semibold" : "")" asp-action="Vuelos" asp-route-tab="frecuencias">Frecuencias aprobadas</a></li>
+        <li class="nav-item"><a class="nav-link @(Model.TabActivo == "itinerarios" ? "active fw-semibold" : "")" asp-action="Vuelos" asp-route-tab="itinerarios">Itinerarios y tramos</a></li>
+    </ul>
+
+    @if (Model.TabActivo == "vuelos")
+    {
+        <div class="row g-3 mb-4">
+            <div class="col-lg-8">
+                <div class="card card-reserva p-3 h-100">
+                    <h2 class="h6 text-altevia-blue mb-2">Filtrar vuelos</h2>
+                    <form asp-action="Vuelos" method="get" class="row g-2 align-items-end">
+                        <input type="hidden" name="tab" value="vuelos" />
+                        <div class="col-md-3">
+                            <label class="form-label">Desde</label>
+                            <input type="date" name="fechaDesde" class="form-control" value="@Model.FiltroFechaDesde.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Hasta</label>
+                            <input type="date" name="fechaHasta" class="form-control" value="@Model.FiltroFechaHasta.ToString("yyyy-MM-dd")" />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Ruta</label>
+                            <select name="rutaFiltroId" asp-items="Model.ListaRutas" asp-for="FiltroRutaId" class="form-select"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Estado</label>
+                            <select name="estadoFiltro" asp-items="Model.ListaEstados" asp-for="FiltroEstado" class="form-select"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-altevia w-100 px-2">Filtrar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card card-reserva p-3 h-100">
+                    <h2 class="h6 text-altevia-blue mb-2">Generar vuelos desde frecuencias</h2>
+                    @if (User.TienePermiso(RolesUsuarios.PermisoCreate))
+                    {
+                        <form asp-action="GenerarVuelos" method="post" class="row g-2 align-items-end">
+                            @Html.AntiForgeryToken()
+                            <div class="col-5">
+                                <label class="form-label">Desde</label>
+                                <input type="date" name="generarDesde" class="form-control" value="@Model.GenerarDesde.ToString("yyyy-MM-dd")" required />
+                            </div>
+                            <div class="col-5">
+                                <label class="form-label">Hasta</label>
+                                <input type="date" name="generarHasta" class="form-control" value="@Model.GenerarHasta.ToString("yyyy-MM-dd")" required />
+                            </div>
+                            <div class="col-2">
+                                <button type="submit" class="btn btn-outline-gold w-100 px-1" title="Generar">Ir</button>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-reserva p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Fecha</th>
+                            <th>Ruta</th>
+                            <th>Horario</th>
+                            <th>Aeronave</th>
+                            <th>Estado</th>
+                            <th>Disp.</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model.ListadoVuelos)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-altevia-blue">@v.CodigoVuelo</td>
+                                <td>@v.FechaTexto (@v.DiaTexto)</td>
+                                <td>@v.RutaTexto</td>
+                                <td>@v.HorarioTexto</td>
+                                <td>@(v.aeronave?.matricula ?? "Sin asignar")</td>
+                                <td><span class="badge @v.EstadoBadge">@v.estado</span></td>
+                                <td><span class="badge @v.ClaseDisponibilidad">@v.DisponibilidadTexto</span></td>
+                                <td class="text-end">
+                                    <a asp-action="DetalleVuelo" asp-route-id="@v._id" class="btn btn-sm btn-outline-gold">Detalle</a>
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                                    {
+                                        <a asp-action="EditarVuelo" asp-route-id="@v._id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    }
+                                    <a asp-controller="Vuelos" asp-action="Disponibilidad" asp-route-id="@v._id" class="btn btn-sm btn-outline-secondary">Mapa</a>
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                                    {
+                                        <a asp-action="EliminarVuelo" asp-route-id="@v._id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.TabActivo == "frecuencias")
+    {
+        <div class="card card-reserva p-4">
+            <h2 class="h6 text-altevia-blue mb-3">Rutas y frecuencias aprobadas en MongoDB</h2>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ruta</th>
+                            <th>Tarifa</th>
+                            <th>Días de operación</th>
+                            <th>Frecuencias activas</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.ListadoRutas)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.RutaCompletaTexto</td>
+                                <td>@r.PrecioTexto USD</td>
+                                <td>@r.DiasOperacionTexto</td>
+                                <td>@r.FrecuenciasActivas de @r.frecuencias.Count</td>
+                                <td><span class="badge @(r.activa ? "bg-success" : "bg-secondary")">@r.EstadoTexto</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card card-reserva p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 text-altevia-blue mb-0">Itinerarios y tramos configurados</h2>
+                @if (User.TienePermiso(RolesUsuarios.PermisoCreate))
+                {
+                    <a asp-controller="Itinerarios" asp-action="Create" class="btn btn-sm btn-altevia">Nuevo itinerario</a>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle small mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Referencia</th>
+                            <th>Nombre</th>
+                            <th>Tramos</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var it in Model.ListadoItinerarios)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@it.referencia</td>
+                                <td>@it.nombre</td>
+                                <td>
+                                    @string.Join(" → ", it.TramosResueltos.Select(t => $"{t.CodigoVuelo} ({t.RutaTexto} {t.HoraSalidaCorta})"))
+                                </td>
+                                <td><span class="badge @it.EstadoBadge">@it.estado</span></td>
+                                <td class="text-end">
+                                    <a asp-controller="Itinerarios" asp-action="Details" asp-route-id="@it._id" class="btn btn-sm btn-outline-gold">Detalle</a>
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                                    {
+                                        <a asp-controller="Itinerarios" asp-action="Edit" asp-route-id="@it._id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                    }
+                                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                                    {
+                                        <a asp-controller="Itinerarios" asp-action="Delete" asp-route-id="@it._id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,50 @@
+@model MoldeMVC_Core.Models.Vuelo
+
+@section Title { Nuevo vuelo }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-reserva p-4 p-md-5">
+                <h1 class="h3 text-altevia-blue mb-3">Programar nuevo vuelo</h1>
+                <form asp-action="CrearVuelo" method="post" data-disable-on-submit="true">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="frecuenciaIdSql" class="form-label">Frecuencia (ruta, día y horario) <span class="text-danger">*</span></label>
+                        <select asp-for="frecuenciaIdSql" asp-items="Model.ListaFrecuencias" class="form-select"></select>
+                        <span asp-validation-for="frecuenciaIdSql" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="fechaOperacion" class="form-label">Fecha de operación <span class="text-danger">*</span></label>
+                        <input asp-for="fechaOperacion" type="date" class="form-control" value="@Model.fechaOperacion.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="fechaOperacion" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="aeronaveId" class="form-label">Aeronave asignada</label>
+                        <select asp-for="aeronaveId" asp-items="Model.ListaAeronaves" class="form-select"></select>
+                        <span asp-validation-for="aeronaveId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="estado" class="form-label">Estado <span class="text-danger">*</span></label>
+                        <select asp-for="estado" asp-items="Model.ListaEstados" class="form-select"></select>
+                        <span asp-validation-for="estado" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Guardando…">Guardar vuelo</button>
+                        <a asp-action="Vuelos" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

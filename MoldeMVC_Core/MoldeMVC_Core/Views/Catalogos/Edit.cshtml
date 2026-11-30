@@ -1,0 +1,41 @@
+@model MoldeMVC_Core.Models.Catalogo
+
+@section Title { Editar catálogo }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-reserva p-4 p-md-5">
+                <h1 class="h3 text-altevia-blue mb-3">Editar catálogo @Model.codigo</h1>
+                <form asp-action="Edit" asp-route-id="@Model._id" method="post" data-disable-on-submit="true">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="_id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="tipo" class="form-label"></label>
+                        <input asp-for="tipo" class="form-control" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="codigo" class="form-label"></label>
+                        <input asp-for="codigo" class="form-control" readonly />
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="descripcion" class="form-label"></label> <span class="text-danger">*</span>
+                        <input asp-for="descripcion" class="form-control" />
+                        <span asp-validation-for="descripcion" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Guardando…">Guardar cambios</button>
+                        <a asp-action="Index" asp-route-tipo="@Model.tipo" class="btn btn-outline-secondary">Volver a la lista</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

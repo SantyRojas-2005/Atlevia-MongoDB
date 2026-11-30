@@ -1,0 +1,172 @@
+@model MoldeMVC_Core.Models.DatosEmisor
+
+@section Title { Consultas y reportes administrativos }
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Supervisión</span>
+            <h1 class="h3 text-altevia-blue mb-0">Consultas y reportes administrativos</h1>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger">@Model.MensajeError</div>
+    }
+
+    <div class="card card-reserva p-4 mb-4">
+        <form asp-action="Reportes" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="tipoConsulta" class="form-label">Consulta <span class="text-danger">*</span></label>
+                <select id="tipoConsulta" name="tipoConsulta" asp-for="TipoConsulta" asp-items="Model.TiposConsultaLista" class="form-select"></select>
+            </div>
+            <div class="col-md-2">
+                <label for="fechaDesde" class="form-label">Desde <span class="text-danger">*</span></label>
+                <input id="fechaDesde" name="fechaDesde" type="date" class="form-control" value="@Model.FiltroFechaDesde.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label for="fechaHasta" class="form-label">Hasta <span class="text-danger">*</span></label>
+                <input id="fechaHasta" name="fechaHasta" type="date" class="form-control" value="@Model.FiltroFechaHasta.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-2">
+                <label for="rutaId" class="form-label">Ruta</label>
+                <select id="rutaId" name="rutaId" asp-for="FiltroRutaId" asp-items="Model.RutasLista" class="form-select"></select>
+            </div>
+            <div class="col-md-2">
+                <label for="aeronaveId" class="form-label">Aeronave</label>
+                <select id="aeronaveId" name="aeronaveId" asp-for="FiltroAeronaveId" asp-items="Model.AeronavesLista" class="form-select"></select>
+            </div>
+            <div class="col-md-3">
+                <label for="estado" class="form-label">Estado</label>
+                <select id="estado" name="estado" asp-for="FiltroEstado" asp-items="Model.EstadosLista" class="form-select"></select>
+            </div>
+            <div class="col-md-9 d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-altevia">Consultar</button>
+                <a asp-action="ExportarReporteCsv"
+                   asp-route-tipoConsulta="@Model.TipoConsulta"
+                   asp-route-fechaDesde="@Model.FiltroFechaDesde.ToString("yyyy-MM-dd")"
+                   asp-route-fechaHasta="@Model.FiltroFechaHasta.ToString("yyyy-MM-dd")"
+                   asp-route-rutaId="@Model.FiltroRutaId"
+                   asp-route-aeronaveId="@Model.FiltroAeronaveId"
+                   asp-route-estado="@Model.FiltroEstado"
+                   class="btn btn-outline-gold">Exportar CSV</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="small text-muted mb-2">
+        Datos con corte al <strong>@Model.FechaCorteTexto</strong> · Disponibles = Capacidad − Ocupados (asientos reservados u ocupados)
+    </div>
+
+    <div class="card card-reserva p-0 overflow-hidden">
+        <div class="table-responsive">
+            @if (Model.TipoConsulta == "ocupacion")
+            {
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Vuelo</th>
+                            <th>Fecha</th>
+                            <th>Ruta</th>
+                            <th>Aeronave</th>
+                            <th>Capacidad</th>
+                            <th>Ocupados</th>
+                            <th>Disponibles</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Model.VuelosReporte)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@f.CodigoVuelo</td>
+                                <td>@f.FechaTexto</td>
+                                <td>@f.RutaTexto</td>
+                                <td>@(f.aeronave?.matricula ?? "Sin asignar")</td>
+                                <td>@(f.Capacidad ?? 0)</td>
+                                <td>@f.AsientosOcupados</td>
+                                <td class="fw-semibold text-success">@(f.AsientosDisponibles ?? 0)</td>
+                                <td>@f.estado</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else if (Model.TipoConsulta == "reservas")
+            {
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reserva</th>
+                            <th>Fecha</th>
+                            <th>Ruta</th>
+                            <th>Pasajeros</th>
+                            <th>Estado reserva</th>
+                            <th>Estado compra</th>
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.ReservasReporte)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@r.CodigoTexto</td>
+                                <td>@r.FechaTexto</td>
+                                <td>@r.RutaResumen</td>
+                                <td>@r.CantidadPasajeros</td>
+                                <td>@r.estado</td>
+                                <td>@r.EstadoCompra</td>
+                                <td class="text-end">@r.TotalTexto</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="6" class="text-end">Total:</th>
+                            <th class="text-end text-altevia-blue">@Model.TotalGeneralTexto</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Reserva</th>
+                            <th>Fecha compra</th>
+                            <th>Estado compra</th>
+                            <th>Último pago</th>
+                            <th>Método / Tarjeta</th>
+                            <th>Operación</th>
+                            <th class="text-end">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.ComprasReporte)
+                        {
+                            var pago = c.UltimoPago;
+                            <tr>
+                                <td class="fw-semibold">@c.CodigoReservaTexto</td>
+                                <td>@c.FechaTexto</td>
+                                <td>@c.estado</td>
+                                <td>@(pago?.estado ?? "SIN_INTENTO")</td>
+                                <td>@(pago != null ? $"{pago.metodoPago} · {pago.marcaTarjeta} **** {pago.ultimosCuatroDigitos}" : "—")</td>
+                                <td><code>@(pago?.codigoOperacion ?? "—")</code></td>
+                                <td class="text-end">@c.ImporteTexto</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th colspan="6" class="text-end">Total acumulado:</th>
+                            <th class="text-end text-altevia-blue">@Model.TotalGeneralTexto</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            }
+        </div>
+    </div>
+</div>

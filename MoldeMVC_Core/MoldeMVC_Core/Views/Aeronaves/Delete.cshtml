@@ -1,0 +1,35 @@
+@model MoldeMVC_Core.Models.Aeronave
+
+@section Title { Eliminar aeronave }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card card-reserva p-4 p-md-5">
+                <h1 class="h3 text-danger mb-2">Eliminar aeronave</h1>
+                <p class="text-muted small mb-3">¿Confirma que desea eliminar esta aeronave?</p>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">Matrícula</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.matricula</dd>
+                    <dt class="col-sm-4 text-muted">Modelo</dt>
+                    <dd class="col-sm-8">@Model.ModeloTexto</dd>
+                    <dt class="col-sm-4 text-muted">Capacidad</dt>
+                    <dd class="col-sm-8">@Model.modelo.capacidadAsientos asientos</dd>
+                    <dt class="col-sm-4 text-muted">Estado</dt>
+                    <dd class="col-sm-8">@Model.EstadoTexto</dd>
+                </dl>
+
+                <form asp-action="Delete" asp-route-id="@Model._id" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+                    <input type="hidden" asp-for="_id" />
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">Eliminar</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

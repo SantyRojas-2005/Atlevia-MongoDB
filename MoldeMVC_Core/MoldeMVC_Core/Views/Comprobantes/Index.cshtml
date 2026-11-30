@@ -1,0 +1,200 @@
+@model MoldeMVC_Core.Models.Compra
+
+@section Title { Comprobantes académicos }
+
+<div class="container py-5">
+    <div class="mb-4 d-print-none">
+        <span class="badge-altevia-gold mb-2 d-inline-block">Comprobantes</span>
+        <h1 class="h3 text-altevia-blue mb-1">Mis comprobantes</h1>
+        <p class="text-muted small mb-0">Revise los comprobantes académicos de sus operaciones, ábralos en PDF o descárguelos.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger d-print-none" role="alert">@Model.MensajeError</div>
+    }
+
+    <div class="card card-reserva p-3 mb-4 d-print-none">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="filtroDesde" class="form-label">Desde (opcional)</label>
+                <input id="filtroDesde" name="desde" type="date" class="form-control" value="@Model.FiltroDesde?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label for="filtroHasta" class="form-label">Hasta (opcional)</label>
+                <input id="filtroHasta" name="hasta" type="date" class="form-control" value="@Model.FiltroHasta?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-md-3">
+                <label for="filtroTipo" class="form-label">Tipo</label>
+                <select id="filtroTipo" name="tipo" asp-for="FiltroTipo" asp-items="Model.TiposComprobanteLista" class="form-select"></select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-altevia flex-grow-1">Filtrar</button>
+                <a asp-action="Index" class="btn btn-outline-secondary" title="Quitar filtros">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.ComprobantesListado.Count == 0)
+    {
+        <div class="card card-reserva p-5 text-center">
+            <h2 class="h5 text-altevia-blue mb-1">No hay comprobantes para mostrar</h2>
+            <p class="text-muted small mb-3">Los comprobantes se generan automáticamente al completar una compra simulada. Si aplicó filtros, pruebe quitarlos.</p>
+            <div>
+                <a asp-action="Index" class="btn btn-outline-secondary me-2">Quitar filtros</a>
+                <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-altevia">Buscar vuelos</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card card-reserva p-0 overflow-hidden mb-4 d-print-none">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tabla-altevia">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Tipo</th>
+                            <th>Fecha</th>
+                            <th>Reserva</th>
+                            <th>Importe</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.ComprobantesListado)
+                        {
+                            <tr class="@(Model.SeleccionadoNumero == c.Numero ? "fila-seleccionada" : "")">
+                                <td class="fw-semibold">
+                                    <a asp-action="Index" asp-route-numero="@c.Numero"
+                                       asp-route-tipo="@Model.FiltroTipo"
+                                       asp-route-desde="@Model.FiltroDesde?.ToString("yyyy-MM-dd")"
+                                       asp-route-hasta="@Model.FiltroHasta?.ToString("yyyy-MM-dd")"
+                                       asp-fragment="detalle-comprobante"
+                                       class="text-altevia-blue text-decoration-none" title="Ver el detalle en esta página">@c.Numero</a>
+                                </td>
+                                <td>@c.TipoDescripcion</td>
+                                <td class="text-nowrap">@c.FechaTexto</td>
+                                <td class="text-nowrap">@c.CodigoReserva</td>
+                                <td class="text-nowrap">@c.ImporteTexto</td>
+                                <td><span class="badge @c.EstadoBadge">@c.Estado</span></td>
+                                <td class="text-end">
+                                    <div class="acciones-tabla justify-content-end">
+                                        <a asp-action="Ver" asp-route-numero="@c.Numero" target="_blank" rel="noopener"
+                                           class="btn btn-sm btn-outline-secondary">Ver PDF</a>
+                                        <a asp-action="DescargarPdf" asp-route-numero="@c.Numero"
+                                           class="btn btn-sm btn-altevia">Descargar</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.VistaPreviaComprobante != null)
+        {
+            var vp = Model.VistaPreviaComprobante;
+            var idPendiente = vp.Emisor.identificacion == null || vp.Emisor.identificacion.Contains("PENDIENTE", StringComparison.OrdinalIgnoreCase);
+            var dirPendiente = vp.Emisor.direccion == null || vp.Emisor.direccion.Contains("PENDIENTE", StringComparison.OrdinalIgnoreCase);
+
+            <div id="detalle-comprobante" class="card card-reserva p-0 overflow-hidden comprobante-doc">
+                <div class="comprobante-cabecera d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="text-altevia-gold text-uppercase small ls-2">Detalle del comprobante</div>
+                        <h2 class="h5 text-white mb-0">@vp.TipoDescripcion</h2>
+                        <div class="text-altevia-gold fw-semibold">@vp.Numero</div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 d-print-none">
+                        <span class="badge @vp.EstadoBadge me-1">@vp.Estado</span>
+                        <a asp-action="Ver" asp-route-numero="@vp.Numero" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light">Ver PDF</a>
+                        <a asp-action="DescargarPdf" asp-route-numero="@vp.Numero" class="btn btn-sm btn-altevia">Descargar PDF</a>
+                        <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-light">Imprimir</button>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="row g-3 small comprobante-datos mb-4">
+                        <div class="col-md-6">
+                            <div class="comprobante-titulo">Emisor</div>
+                            <div class="fw-semibold text-altevia-blue">@vp.Emisor.nombreComercial</div>
+                            @if (!idPendiente)
+                            {
+                                <div><span class="text-muted">RUC / Id:</span> @vp.Emisor.identificacion</div>
+                            }
+                            @if (!dirPendiente)
+                            {
+                                <div><span class="text-muted">Dirección:</span> @vp.Emisor.direccion</div>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <div class="comprobante-titulo">Datos de la operación</div>
+                            <div><span class="text-muted">Titular:</span> @vp.ClienteNombre</div>
+                            <div><span class="text-muted">Reserva:</span> @vp.CodigoReserva</div>
+                            <div><span class="text-muted">Emisión:</span> @vp.FechaEmisionHoraTexto</div>
+                            <div><span class="text-muted">Pago simulado:</span> @vp.PagoResumen</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm align-middle mb-0 tabla-altevia">
+                            <thead>
+                                <tr>
+                                    <th>Pasajero</th>
+                                    <th>Vuelo</th>
+                                    <th>Ruta</th>
+                                    <th>Fecha</th>
+                                    <th>Asiento</th>
+                                    <th class="text-end">Importe</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var l in vp.Lineas)
+                                {
+                                    <tr>
+                                        <td>@(l.PasajeroAsociado?.NombreCompleto ?? "—")</td>
+                                        <td class="fw-semibold">@(l.VueloAsociado?.CodigoVuelo ?? "—")</td>
+                                        <td>@(l.VueloAsociado?.RutaLocalidadesTexto ?? "—")</td>
+                                        <td class="text-nowrap">@(l.VueloAsociado?.FechaTexto ?? "—") <span class="text-muted">@(l.VueloAsociado?.HorarioTexto)</span></td>
+                                        <td class="fw-semibold">@l.CodigoAsiento</td>
+                                        <td class="text-end text-nowrap">@l.ImporteTexto</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                @if (vp.EsNotaCredito)
+                                {
+                                    <tr>
+                                        <th colspan="5" class="text-end text-muted fw-normal">Importe original pagado:</th>
+                                        <th class="text-end text-muted fw-normal">$ @vp.ImporteBase.ToString("N2") USD</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5" class="text-end text-danger fw-normal">Retención por penalidad (20%):</th>
+                                        <th class="text-end text-danger fw-normal">- @vp.PenalidadTexto</th>
+                                    </tr>
+                                    <tr>
+                                        <th colspan="5" class="text-end">Crédito académico neto (80%):</th>
+                                        <th class="text-end text-altevia-blue">@vp.NetoCreditoTexto</th>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <th colspan="5" class="text-end">Total de la operación:</th>
+                                        <th class="text-end text-altevia-blue text-nowrap">@vp.ImporteTexto</th>
+                                    </tr>
+                                }
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <div class="comprobante-leyenda small">
+                        @vp.Emisor.leyendaComprobante
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>

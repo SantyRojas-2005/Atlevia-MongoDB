@@ -1,0 +1,176 @@
+@model MoldeMVC_Core.Models.DatosEmisor
+
+@section Title { Panel Administrativo y Dashboard }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Dashboard Operacional</span>
+            <h1 class="h3 text-altevia-blue mb-1">Panel de Administración</h1>
+            <p class="text-muted small mb-0">Indicadores operacionales reales de MongoDB y accesos a la gestión de SQL Server Identity.</p>
+        </div>
+        <a asp-controller="GestionUsuariosPermisos" asp-action="Index" class="btn btn-altevia">
+            GESTIÓN DE USUARIOS Y PERMISOS
+        </a>
+    </div>
+
+    <!-- Indicadores KPI -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-sm-6">
+            <div class="card card-reserva p-3 h-100">
+                <div class="small text-uppercase text-muted">Ocupación promedio</div>
+                <div class="fs-2 fw-bold text-altevia-blue">@Model.TasaOcupacionPorcentaje%</div>
+                <div class="small text-muted">@Model.VuelosProgramadosConfirmados vuelos activos (@Model.VuelosSinAeronave sin aeronave)</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card card-reserva p-3 h-100">
+                <div class="small text-uppercase text-muted">Reservas activas</div>
+                <div class="fs-2 fw-bold text-altevia-blue">@Model.ReservasActivas</div>
+                <div class="small text-muted">@Model.ReservasConfirmadas confirmadas · @Model.ReservasPendientes pendientes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card card-reserva p-3 h-100">
+                <div class="small text-uppercase text-muted">Compras pagadas</div>
+                <div class="fs-2 fw-bold text-success">@Model.IngresosSimuladosTexto</div>
+                <div class="small text-muted">@Model.ComprasPagadas compra(s) aprobada(s) (simuladas)</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="card card-reserva p-3 h-100">
+                <div class="small text-uppercase text-muted">Flota e Identidad</div>
+                <div class="fs-2 fw-bold text-altevia-blue">@Model.AeronavesDisponibles / @Model.TotalAeronaves</div>
+                <div class="small text-muted">@Model.TotalUsuariosIdentity usuarios · @Model.TotalRolesIdentity roles · @Model.TotalPasajeros pasajeros</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accesos a módulos administrativos -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <a asp-action="Vuelos" class="card card-reserva p-4 text-decoration-none h-100">
+                <span class="badge-altevia-gold align-self-start mb-2">Operaciones</span>
+                <h2 class="h5 text-altevia-blue mb-1">Administrar vuelos e itinerarios</h2>
+                <p class="small text-muted mb-0">Programación, generación masiva y asignación de aeronaves.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a asp-controller="Aeronaves" asp-action="Index" class="card card-reserva p-4 text-decoration-none h-100">
+                <span class="badge-altevia-gold align-self-start mb-2">Flota</span>
+                <h2 class="h5 text-altevia-blue mb-1">Gestionar aeronaves</h2>
+                <p class="small text-muted mb-0">Flota Embraer Phenom 300E, cabina y estado operativo.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a asp-action="Gestion" class="card card-reserva p-4 text-decoration-none h-100">
+                <span class="badge-altevia-gold align-self-start mb-2">Operación</span>
+                <h2 class="h5 text-altevia-blue mb-1">Usuarios, pasajeros y reservas</h2>
+                <p class="small text-muted mb-0">CRUD de pasajeros, historial de reservas y usuarios.</p>
+            </a>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <a asp-action="Reportes" class="card card-reserva p-4 text-decoration-none h-100">
+                <span class="badge-altevia-gold align-self-start mb-2">Supervisión</span>
+                <h2 class="h5 text-altevia-blue mb-1">Consultas y reportes</h2>
+                <p class="small text-muted mb-0">Ocupación, reservas por estado y actividad comercial.</p>
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-reserva p-3 mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="small fw-semibold text-altevia-blue">Mantenimientos CRUD estándar (MongoDB):</span>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Aeropuertos" asp-action="Index" class="btn btn-sm btn-outline-secondary">Aeropuertos</a>
+                <a asp-controller="Rutas" asp-action="Index" class="btn btn-sm btn-outline-secondary">Rutas y Tarifas</a>
+                <a asp-controller="Itinerarios" asp-action="Index" class="btn btn-sm btn-outline-secondary">Itinerarios</a>
+                <a asp-controller="Catalogos" asp-action="Index" class="btn btn-sm btn-outline-secondary">Catálogos</a>
+                <a asp-controller="Aeronaves" asp-action="Index" class="btn btn-sm btn-outline-secondary">Aeronaves</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Módulo destacado: GESTIÓN DE USUARIOS Y PERMISOS -->
+    <div class="card card-reserva p-4 mb-4 bg-dark-blue text-white border-0">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="text-altevia-gold text-uppercase small ls-2">Seguridad y RBAC</span>
+                <h2 class="h4 text-white mb-1">GESTIÓN DE USUARIOS Y PERMISOS</h2>
+                <p class="small text-white-50 mb-0">
+                    Administre usuarios de SQL Server Identity, roles funcionales (SuperUsuario, Administrador, Counter, Cliente) y permisos CRUD (View, Create, Edit, Delete).
+                </p>
+            </div>
+            <div class="col-lg-4 text-lg-end">
+                <a asp-controller="GestionUsuariosPermisos" asp-action="Index" class="btn btn-altevia">Abrir gestión de usuarios y permisos</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado de flota y actividad reciente -->
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card card-reserva p-4 h-100">
+                <h2 class="h6 text-altevia-blue mb-3">Estado de la flota</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Matrícula</th>
+                                <th>Modelo</th>
+                                <th>Estado</th>
+                                <th>Vuelos</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.Aeronaves)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">@a.matricula</td>
+                                    <td>@a.ModeloTexto</td>
+                                    <td><span class="badge @a.EstadoBadge">@a.EstadoTexto</span></td>
+                                    <td>@a.VuelosProximos</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card card-reserva p-4 h-100">
+                <h2 class="h6 text-altevia-blue mb-3">Últimas reservas registradas</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Titular</th>
+                                <th>Ruta</th>
+                                <th>Reserva</th>
+                                <th>Compra</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var r in Model.UltimasReservas)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@r._id" class="text-decoration-none">@r.CodigoTexto</a>
+                                    </td>
+                                    <td>@r.TitularNombre</td>
+                                    <td>@r.RutaResumen</td>
+                                    <td><span class="badge @r.EstadoBadge">@r.estado</span></td>
+                                    <td><span class="badge @r.EstadoCompraBadge">@r.EstadoCompra</span></td>
+                                    <td class="text-end">@r.TotalTexto</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
