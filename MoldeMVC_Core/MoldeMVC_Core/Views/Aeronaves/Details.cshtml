@@ -1,0 +1,103 @@
+@model MoldeMVC_Core.Models.Aeronave
+
+@section Title { Detalle de aeronave }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge-altevia-gold mb-2 d-inline-block">Aeronave · @Model.matricula</span>
+                        <h1 class="h3 text-altevia-blue mb-0">@Model.ModeloTexto</h1>
+                    </div>
+                    <span class="badge @Model.EstadoBadge">@Model.EstadoTexto</span>
+                </div>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-3 text-muted">ID Interno (SQL)</dt>
+                    <dd class="col-sm-9">@Model.idSql</dd>
+                    <dt class="col-sm-3 text-muted">Matrícula</dt>
+                    <dd class="col-sm-9 fw-semibold">@Model.matricula</dd>
+                    <dt class="col-sm-3 text-muted">Capacidad ejecutiva</dt>
+                    <dd class="col-sm-9">@Model.modelo.capacidadAsientos asientos</dd>
+                    <dt class="col-sm-3 text-muted">Estado operativo</dt>
+                    <dd class="col-sm-9">@Model.EstadoTexto</dd>
+                </dl>
+
+                <h2 class="h6 text-altevia-blue mb-2">Distribución física de los 7 asientos</h2>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Código</th>
+                                <th>Fila</th>
+                                <th>Lado</th>
+                                <th>Ubicación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var asig in Model.asientos.OrderBy(x => x.numeroAsiento))
+                            {
+                                <tr>
+                                    <td>@asig.numeroAsiento</td>
+                                    <td><span class="badge bg-success">@asig.codigo</span></td>
+                                    <td>@asig.fila</td>
+                                    <td>@(asig.lado == "D" ? "Derecho" : "Izquierdo")</td>
+                                    <td>@asig.ubicacion</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <h2 class="h6 text-altevia-blue mb-2">Vuelos asignados (@Model.VuelosAsignados.Count)</h2>
+                @if (Model.VuelosAsignados.Count == 0)
+                {
+                    <p class="small text-muted mb-4">Esta aeronave no registra vuelos asignados.</p>
+                }
+                else
+                {
+                    <div class="table-responsive mb-4" style="max-height: 220px; overflow-y: auto;">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Fecha</th>
+                                    <th>Ruta</th>
+                                    <th>Horario</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in Model.VuelosAsignados.Take(20))
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@v.CodigoVuelo</td>
+                                        <td>@v.FechaTexto</td>
+                                        <td>@v.RutaTexto</td>
+                                        <td>@v.HorarioTexto</td>
+                                        <td><span class="badge @v.EstadoBadge">@v.estado</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

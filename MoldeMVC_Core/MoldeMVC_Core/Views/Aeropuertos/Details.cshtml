@@ -1,0 +1,74 @@
+@model MoldeMVC_Core.Models.Aeropuerto
+
+@section Title { Detalle del aeropuerto }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge-altevia-gold mb-2 d-inline-block">Aeropuerto · @Model.codigoIATA</span>
+                        <h1 class="h3 text-altevia-blue mb-0">@Model.Etiqueta</h1>
+                    </div>
+                    <span class="badge @(Model.activo ? "bg-success" : "bg-secondary")">@Model.EstadoTexto</span>
+                </div>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">ID Interno (SQL)</dt>
+                    <dd class="col-sm-8">@Model.idSql</dd>
+                    <dt class="col-sm-4 text-muted">Código IATA</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.codigoIATA</dd>
+                    <dt class="col-sm-4 text-muted">Nombre oficial</dt>
+                    <dd class="col-sm-8">@Model.nombre</dd>
+                    <dt class="col-sm-4 text-muted">Ciudad / localidad</dt>
+                    <dd class="col-sm-8">@Model.localidad</dd>
+                    <dt class="col-sm-4 text-muted">Estado</dt>
+                    <dd class="col-sm-8">@Model.EstadoTexto</dd>
+                </dl>
+
+                <h2 class="h6 text-altevia-blue mb-2">Rutas conectadas (@Model.ListadoRutasRelacionadas.Count)</h2>
+                @if (Model.ListadoRutasRelacionadas.Count == 0)
+                {
+                    <p class="text-muted small mb-4">No existen rutas asociadas a este aeropuerto.</p>
+                }
+                else
+                {
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm align-middle small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Trayecto</th>
+                                    <th>Tarifa</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in Model.ListadoRutasRelacionadas)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@r.RutaCompletaTexto</td>
+                                        <td>@r.PrecioTexto USD</td>
+                                        <td><span class="badge @(r.activa ? "bg-success" : "bg-secondary")">@r.EstadoTexto</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

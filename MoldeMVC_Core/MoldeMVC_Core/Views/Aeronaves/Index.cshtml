@@ -1,0 +1,72 @@
+@model MoldeMVC_Core.Models.Aeronave
+
+@section Title { Administración de aeronaves }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Flota</span>
+            <h1 class="h3 text-altevia-blue mb-0">Administración de aeronaves</h1>
+        </div>
+        <div class="d-flex gap-2">
+            @if (User.TienePermiso(RolesUsuarios.PermisoCreate))
+            {
+                <a asp-action="Create" class="btn btn-altevia">Nueva aeronave</a>
+            }
+            <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary">Dashboard</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success">@Model.MensajeExito</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeAdvertencia))
+    {
+        <div class="alert alert-warning">@Model.MensajeAdvertencia</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger">@Model.MensajeError</div>
+    }
+
+    <div class="card card-reserva p-0 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Matrícula</th>
+                        <th>Modelo</th>
+                        <th>Capacidad</th>
+                        <th>Estado</th>
+                        <th>Vuelos próximos</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.ListadoAeronaves)
+                    {
+                        <tr>
+                            <td class="fw-semibold text-altevia-blue">@item.matricula</td>
+                            <td>@item.ModeloTexto</td>
+                            <td>@item.modelo.capacidadAsientos asientos</td>
+                            <td><span class="badge @item.EstadoBadge">@item.EstadoTexto</span></td>
+                            <td>@item.VuelosProximos</td>
+                            <td class="text-end">
+                                <a asp-action="Details" asp-route-id="@item._id" class="btn btn-sm btn-outline-gold">Detalle</a>
+                                @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item._id" class="btn btn-sm btn-outline-secondary">Editar</a>
+                                }
+                                @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item._id" class="btn btn-sm btn-outline-danger">Eliminar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
