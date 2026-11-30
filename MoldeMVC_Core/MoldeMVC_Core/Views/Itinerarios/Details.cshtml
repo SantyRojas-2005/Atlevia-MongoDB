@@ -1,0 +1,75 @@
+@model MoldeMVC_Core.Models.Itinerario
+
+@section Title { Detalle del itinerario }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge-altevia-gold mb-2 d-inline-block">Itinerario · @Model.referencia</span>
+                        <h1 class="h3 text-altevia-blue mb-0">@Model.nombre</h1>
+                    </div>
+                    <span class="badge @Model.EstadoBadge">@Model.estado</span>
+                </div>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-3 text-muted">ID Interno (SQL)</dt>
+                    <dd class="col-sm-9">@Model.idSql</dd>
+                    <dt class="col-sm-3 text-muted">Referencia</dt>
+                    <dd class="col-sm-9 fw-semibold">@Model.referencia</dd>
+                    <dt class="col-sm-3 text-muted">Nombre</dt>
+                    <dd class="col-sm-9">@Model.nombre</dd>
+                    <dt class="col-sm-3 text-muted">Estado</dt>
+                    <dd class="col-sm-9">@Model.estado</dd>
+                </dl>
+
+                <h2 class="h6 text-altevia-blue mb-2">Tramos vinculados (@Model.TramosResueltos.Count)</h2>
+                <div class="table-responsive mb-4">
+                    <table class="table table-sm small mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Orden</th>
+                                <th>Código vuelo</th>
+                                <th>Fecha</th>
+                                <th>Ruta</th>
+                                <th>Horario</th>
+                                <th>Aeronave</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ int orden = 1; }
+                            @foreach (var v in Model.TramosResueltos)
+                            {
+                                <tr>
+                                    <td>@orden</td>
+                                    <td class="fw-semibold">@v.CodigoVuelo</td>
+                                    <td>@v.FechaTexto</td>
+                                    <td>@v.RutaTexto</td>
+                                    <td>@v.HorarioTexto</td>
+                                    <td>@(v.aeronave?.matricula ?? "Sin asignar")</td>
+                                    <td><span class="badge @v.EstadoBadge">@v.estado</span></td>
+                                </tr>
+                                orden++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

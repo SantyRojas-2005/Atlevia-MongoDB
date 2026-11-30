@@ -1,0 +1,79 @@
+@model MoldeMVC_Core.Models.Ruta
+
+@section Title { Detalle de ruta }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="badge-altevia-gold mb-2 d-inline-block">Ruta · @Model.RutaTexto</span>
+                        <h1 class="h3 text-altevia-blue mb-0">@Model.RutaCompletaTexto</h1>
+                    </div>
+                    <span class="badge @(Model.activa ? "bg-success" : "bg-secondary")">@Model.EstadoTexto</span>
+                </div>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">ID Interno (SQL)</dt>
+                    <dd class="col-sm-8">@Model.idSql</dd>
+                    <dt class="col-sm-4 text-muted">Origen</dt>
+                    <dd class="col-sm-8">@Model.origen?.localidad (@Model.origen?.codigoIATA) — @Model.origen?.nombre</dd>
+                    <dt class="col-sm-4 text-muted">Destino</dt>
+                    <dd class="col-sm-8">@Model.destino?.localidad (@Model.destino?.codigoIATA) — @Model.destino?.nombre</dd>
+                    <dt class="col-sm-4 text-muted">Tarifa fija referencial</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.PrecioTexto USD</dd>
+                    <dt class="col-sm-4 text-muted">Vuelos registrados</dt>
+                    <dd class="col-sm-8">@Model.VuelosAsociadosCount</dd>
+                </dl>
+
+                <h2 class="h6 text-altevia-blue mb-2">Frecuencias embebidas (@Model.frecuencias.Count)</h2>
+                @if (Model.frecuencias.Count == 0)
+                {
+                    <p class="small text-muted mb-4">Esta ruta no tiene frecuencias semanales embebidas.</p>
+                }
+                else
+                {
+                    string[] diasNom = { "", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+                    <div class="table-responsive mb-4">
+                        <table class="table table-sm small mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Id Frec.</th>
+                                    <th>Día</th>
+                                    <th>Hora salida</th>
+                                    <th>Hora llegada</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var f in Model.frecuencias.OrderBy(x => x.diaSemana).ThenBy(x => x.horaSalida))
+                                {
+                                    <tr>
+                                        <td>@f.idSql</td>
+                                        <td>@(f.diaSemana >= 1 && f.diaSemana <= 7 ? diasNom[f.diaSemana] : f.diaSemana.ToString())</td>
+                                        <td>@f.horaSalida</td>
+                                        <td>@f.horaLlegada</td>
+                                        <td><span class="badge @(f.activa ? "bg-success" : "bg-secondary")">@(f.activa ? "Activa" : "Inactiva")</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
