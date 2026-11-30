@@ -1,0 +1,65 @@
+@model MoldeMVC_Core.Models.UsuarioSistema
+
+@section Title { Crear usuario }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-reserva p-4 p-md-5">
+                <h1 class="h3 text-altevia-blue mb-3">Crear usuario administrativo u operativo</h1>
+                <form asp-action="CrearUsuario" method="post" data-disable-on-submit="true">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="UserName" class="form-label">Nombre de usuario <span class="text-danger">*</span></label>
+                            <input asp-for="UserName" class="form-control" />
+                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Password" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                            <input asp-for="Password" class="form-control" />
+                            <div class="form-text small">Mín. 8 · mayúscula · minúscula · número · símbolo</div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="RolSeleccionado" class="form-label">Rol funcional <span class="text-danger">*</span></label>
+                            <select asp-for="RolSeleccionado" asp-items="Model.RolesDisponibles" class="form-select"></select>
+                            <span asp-validation-for="RolSeleccionado" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label">Teléfono (opcional)</label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="BloquearCuenta" class="form-check-input" />
+                                <label asp-for="BloquearCuenta" class="form-check-label small"></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-altevia" data-loading-text="Creando…">Crear usuario</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
