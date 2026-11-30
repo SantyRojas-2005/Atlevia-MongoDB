@@ -1,0 +1,37 @@
+@model MoldeMVC_Core.Models.Catalogo
+
+@section Title { Detalle de catálogo }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card card-reserva p-4 p-md-5">
+                <span class="badge-altevia-gold align-self-start mb-2">@Model.tipo</span>
+                <h1 class="h3 text-altevia-blue mb-0">@Model.Etiqueta</h1>
+                <hr />
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">Tipo</dt>
+                    <dd class="col-sm-8">@Model.tipo</dd>
+                    <dt class="col-sm-4 text-muted">Código</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.codigo</dd>
+                    <dt class="col-sm-4 text-muted">Descripción</dt>
+                    <dd class="col-sm-8">@Model.descripcion</dd>
+                    <dt class="col-sm-4 text-muted">Referencias operacionales en uso</dt>
+                    <dd class="col-sm-8">@Model.ReferenciasEnUso</dd>
+                </dl>
+
+                <div class="d-flex gap-2">
+                    @if (User.TienePermiso(RolesUsuarios.PermisoEdit))
+                    {
+                        <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-altevia">Editar</a>
+                    }
+                    @if (User.TienePermiso(RolesUsuarios.PermisoDelete))
+                    {
+                        <a asp-action="Delete" asp-route-id="@Model._id" class="btn btn-outline-danger">Eliminar</a>
+                    }
+                    <a asp-action="Index" asp-route-tipo="@Model.tipo" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
