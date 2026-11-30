@@ -1,0 +1,17 @@
+﻿@model MoldeMVC_Core.Models.ErrorAplicacion
+
+@section Title { Error }
+
+<div class="container py-5">
+    <div class="card card-reserva p-5 text-center">
+        <h1 class="h3 text-altevia-blue mb-3">Ha ocurrido un inconveniente</h1>
+        <p class="text-muted mb-4">No pudimos completar su solicitud. Por favor intente nuevamente.</p>
+        @if (Model.ShowRequestId)
+        {
+            <p class="small text-muted"><strong>ID de seguimiento:</strong> <code>@Model.RequestId</code></p>
+        }
+        <div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-altevia">Volver al inicio</a>
+        </div>
+    </div>
+</div>

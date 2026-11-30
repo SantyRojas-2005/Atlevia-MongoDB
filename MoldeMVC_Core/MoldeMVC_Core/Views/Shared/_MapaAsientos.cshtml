@@ -1,0 +1,136 @@
+@model Tuple<MoldeMVC_Core.Models.Vuelo, bool, int>
+@{
+    var vuelo = Model.Item1;
+    var interactivo = Model.Item2;
+    var tramoIdx = Model.Item3;
+    var asientos = vuelo.Asientos ?? new List<MoldeMVC_Core.Models.AsientoVuelo>();
+    AsientoVuelo? Obtener(string cod) => asientos.FirstOrDefault(a => a.Codigo == cod);
+}
+
+<div class="cabina-fuselaje mb-3" data-tramo-index="@tramoIdx">
+    <div class="cabina-proa">
+        <div class="fw-bold">◀ Proa</div>
+        <div class="mt-1">Cabina de mando</div>
+        <div class="mt-2 small text-muted">Lado derecho (D) ↑<br />Lado izquierdo (I) ↓</div>
+    </div>
+
+    <div class="cabina-grid">
+        @{
+            var a1D = Obtener("1D");
+            var a2D = Obtener("2D");
+            var a3D = Obtener("3D");
+            var a4D = Obtener("4D");
+            var a2I = Obtener("2I");
+            var a3I = Obtener("3I");
+            var a4I = Obtener("4I");
+        }
+
+        @foreach (var item in new[] { a1D, a2D })
+        {
+            if (item != null)
+            {
+                var bloqueado = !interactivo || !item.Disponible;
+                <div style="grid-row: 1;">
+                    <button type="button"
+                            class="asiento-btn @item.ClaseCss @(interactivo && item.Disponible ? "btn-asiento-interactivo" : "")"
+                            data-tramo="@tramoIdx"
+                            data-numero="@item.NumeroAsiento"
+                            data-codigo="@item.Codigo"
+                            data-ubicacion="@item.Ubicacion"
+                            aria-label="@item.AriaLabel"
+                            aria-pressed="false"
+                            disabled="@bloqueado"
+                            aria-disabled="@(bloqueado ? "true" : "false")">
+                        <strong>@item.Codigo</strong>
+                        <span>@item.EstadoTexto</span>
+                    </button>
+                </div>
+            }
+        }
+        <div class="cabina-mesa" style="grid-row: 1;">Mesa</div>
+        @foreach (var item in new[] { a3D, a4D })
+        {
+            if (item != null)
+            {
+                var bloqueado = !interactivo || !item.Disponible;
+                <div style="grid-row: 1;">
+                    <button type="button"
+                            class="asiento-btn @item.ClaseCss @(interactivo && item.Disponible ? "btn-asiento-interactivo" : "")"
+                            data-tramo="@tramoIdx"
+                            data-numero="@item.NumeroAsiento"
+                            data-codigo="@item.Codigo"
+                            data-ubicacion="@item.Ubicacion"
+                            aria-label="@item.AriaLabel"
+                            aria-pressed="false"
+                            disabled="@bloqueado"
+                            aria-disabled="@(bloqueado ? "true" : "false")">
+                        <strong>@item.Codigo</strong>
+                        <span>@item.EstadoTexto</span>
+                    </button>
+                </div>
+            }
+        }
+
+        <div class="cabina-pasillo">PASILLO</div>
+
+        <div class="cabina-puerta" style="grid-row: 3;">Puerta acceso</div>
+        @if (a2I != null)
+        {
+            var bloqueado = !interactivo || !a2I.Disponible;
+            <div style="grid-row: 3;">
+                <button type="button"
+                        class="asiento-btn @a2I.ClaseCss @(interactivo && a2I.Disponible ? "btn-asiento-interactivo" : "")"
+                        data-tramo="@tramoIdx"
+                        data-numero="@a2I.NumeroAsiento"
+                        data-codigo="@a2I.Codigo"
+                        data-ubicacion="@a2I.Ubicacion"
+                        aria-label="@a2I.AriaLabel"
+                        aria-pressed="false"
+                        disabled="@bloqueado"
+                        aria-disabled="@(bloqueado ? "true" : "false")">
+                    <strong>@a2I.Codigo</strong>
+                    <span>@a2I.EstadoTexto</span>
+                </button>
+            </div>
+        }
+        <div class="cabina-mesa" style="grid-row: 3;">Mesa</div>
+        @foreach (var item in new[] { a3I, a4I })
+        {
+            if (item != null)
+            {
+                var bloqueado = !interactivo || !item.Disponible;
+                <div style="grid-row: 3;">
+                    <button type="button"
+                            class="asiento-btn @item.ClaseCss @(interactivo && item.Disponible ? "btn-asiento-interactivo" : "")"
+                            data-tramo="@tramoIdx"
+                            data-numero="@item.NumeroAsiento"
+                            data-codigo="@item.Codigo"
+                            data-ubicacion="@item.Ubicacion"
+                            aria-label="@item.AriaLabel"
+                            aria-pressed="false"
+                            disabled="@bloqueado"
+                            aria-disabled="@(bloqueado ? "true" : "false")">
+                        <strong>@item.Codigo</strong>
+                        <span>@item.EstadoTexto</span>
+                    </button>
+                </div>
+            }
+        }
+    </div>
+
+    <div class="cabina-popa">
+        <div>Baño</div>
+        <hr class="my-2" />
+        <div>Equipaje / Servicio</div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-4 small mb-3">
+    <span><span class="leyenda-color" style="background-color: var(--asiento-disponible);"></span> Verde · Disponible (puede seleccionarse)</span>
+    <span><span class="leyenda-color" style="background-color: var(--asiento-reservado);"></span> Morado · Reservado (pendiente de pago)</span>
+    <span><span class="leyenda-color" style="background-color: var(--asiento-ocupado);"></span> Rojo · Ocupado (compra pagada)</span>
+    @if (interactivo)
+    {
+        <span><span class="leyenda-color" style="background-color: var(--asiento-disponible); border: 2px solid #000;"></span> Borde negro + ✓ · Su selección actual</span>
+    }
+</div>

@@ -1,0 +1,16 @@
+@model int
+
+<div class="pasos-compra" aria-label="Progreso de reserva y compra">
+    <div class="paso-item @(Model == 1 ? "activo" : Model > 1 ? "completado" : "")">
+        <span>1</span> Asientos
+    </div>
+    <div class="paso-item @(Model == 2 ? "activo" : Model > 2 ? "completado" : "")">
+        <span>2</span> Pasajeros
+    </div>
+    <div class="paso-item @(Model == 3 ? "activo" : Model > 3 ? "completado" : "")">
+        <span>3</span> Reserva
+    </div>
+    <div class="paso-item @(Model == 4 ? "activo" : Model > 4 ? "completado" : "")">
+        <span>4</span> Pago
+    </div>
+</div>

@@ -1,0 +1,110 @@
+@model Tuple<MoldeMVC_Core.Models.OpcionItinerario, int>
+@{
+    var op = Model.Item1;
+    var pasajeros = Model.Item2;
+    var collapseId = "det_" + op.VueloPrincipalId + "_" + (op.ItinerarioId ?? "dir");
+}
+
+<div class="card card-reserva p-4 mb-3">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-7">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                <span class="badge @(op.EsEscala ? "bg-dark text-warning" : "bg-primary")">@(op.EsEscala ? "Con escala GYE" : "Directo")</span>
+                <span class="fw-semibold text-altevia-blue">@op.Titulo</span>
+            </div>
+            <div class="small text-muted mb-2">@op.Subtitulo</div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                @if (op.Cancelado)
+                {
+                    <span class="badge bg-danger">Vuelo no comercializable</span>
+                }
+                else if (op.Comercializable)
+                {
+                    <span class="badge bg-success">@op.TotalDisponibles de 7 disponibles</span>
+                    <span class="badge bg-light text-dark border">@op.TarifaTexto / pasajero</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">@op.MensajeEstado</span>
+                }
+
+                <button class="btn btn-link btn-sm p-0 ms-2 text-decoration-none" type="button" data-bs-toggle="collapse" data-bs-target="#@collapseId">
+                    Ver detalles
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-5 d-flex flex-wrap justify-content-lg-end gap-2">
+            @{
+                var esPasado = op.Tramos.Any(t => t.EsPasado);
+            }
+            @if (esPasado)
+            {
+                <button type="button" class="btn btn-secondary text-uppercase small" disabled>Vuelo finalizado</button>
+            }
+            else
+            {
+                <a asp-controller="Vuelos"
+                   asp-action="Disponibilidad"
+                   asp-route-id="@op.VueloPrincipalId"
+                   asp-route-itinerarioId="@op.ItinerarioId"
+                   asp-route-tramo2Id="@op.VueloSegundoTramoId"
+                   asp-route-pasajeros="@pasajeros"
+                   class="btn btn-outline-gold">
+                    Consultar disponibilidad
+                </a>
+
+                @if (op.Comercializable)
+                {
+                    <a asp-controller="Reservas"
+                       asp-action="SeleccionAsiento"
+                       asp-route-id="@op.VueloPrincipalId"
+                       asp-route-itinerarioId="@op.ItinerarioId"
+                       asp-route-tramo2Id="@op.VueloSegundoTramoId"
+                       asp-route-pasajeros="@pasajeros"
+                       class="btn btn-altevia">
+                        Seleccionar vuelo
+                    </a>
+                }
+                else if (!op.Cancelado)
+                {
+                    <button type="button" class="btn btn-secondary text-uppercase small" disabled>No disponible</button>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="collapse mt-3 pt-3 border-top" id="@collapseId">
+        <div class="table-responsive">
+            <table class="table table-sm mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tramo</th>
+                        <th>Vuelo</th>
+                        <th>Origen → Destino</th>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Aeronave</th>
+                        <th>Disponibles</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < op.Tramos.Count; i++)
+                    {
+                        var t = op.Tramos[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@t.CodigoVuelo</td>
+                            <td>@t.RutaLocalidadesTexto</td>
+                            <td>@t.FechaTexto</td>
+                            <td>@t.HorarioTexto</td>
+                            <td>@t.AeronaveTexto</td>
+                            <td>@(t.AsientosDisponibles?.ToString() ?? "0") / @(t.Capacidad?.ToString() ?? "0")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

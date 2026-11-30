@@ -1,0 +1,42 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using MoldeMVC_Core.Data
+@using MoldeMVC_Core.Roles
+@inject SignInManager<IdentityUser> SignInManager
+
+<ul class="navbar-nav align-items-lg-center gap-1">
+@if (SignInManager.IsSignedIn(User))
+{
+    var rolBadge = User.IsInRole(RolesUsuarios.RolSuperUsuario) ? "SuperUsuario"
+        : User.IsInRole(RolesUsuarios.RolAdministrador) ? "Administrador"
+        : User.IsInRole(RolesUsuarios.RolCounter) ? "Counter"
+        : "Cliente";
+    var nombreMostrado = NombreUsuario.NombreCompleto(User) ?? User.Identity?.Name;
+
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="badge bg-warning text-dark">@rolBadge</span>
+            <span title="@User.Identity?.Name">@nombreMostrado</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">Mi Cuenta</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Reservas" asp-action="MisReservas">Mis Reservas</a></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Comprobantes" asp-action="Index">Mis Comprobantes</a></li>
+            <li><hr class="dropdown-divider border-secondary" /></li>
+            <li>
+                <form class="px-2" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                    <button type="submit" class="dropdown-item text-warning">Cerrar sesión</button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="btn btn-outline-gold btn-sm px-3 py-2" asp-area="Identity" asp-page="/Account/Login">Iniciar sesión</a>
+    </li>
+    <li class="nav-item">
+        <a class="btn btn-altevia btn-sm px-3 py-2 ms-lg-1" asp-area="Identity" asp-page="/Account/Register">Registrarse</a>
+    </li>
+}
+</ul>

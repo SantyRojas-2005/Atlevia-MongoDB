@@ -1,0 +1,103 @@
+﻿@using MoldeMVC_Core.Roles
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@await RenderSectionAsync("Title", required: false) — ALTÉVIA · Aerolínea VIP</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MoldeMVC_Core.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-altevia">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.svg" alt="ALTÉVIA" style="height:36px; width:auto;" />
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Vuelos" asp-action="Buscar">Vuelos</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Reservas" asp-action="MisReservas">Mis Reservas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Comprobantes" asp-action="Index">Comprobantes</a>
+                            </li>
+
+                            @if (User.IsInRole(RolesUsuarios.RolCounter) || User.IsInRole(RolesUsuarios.RolAdministrador) || User.IsInRole(RolesUsuarios.RolSuperUsuario))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-altevia-gold" asp-area="" asp-controller="Counter" asp-action="Index">Counter</a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole(RolesUsuarios.RolAdministrador) || User.IsInRole(RolesUsuarios.RolSuperUsuario))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle text-altevia-gold" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        Administración
+                                    </a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Vuelos">Vuelos</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Itinerarios" asp-action="Index">Itinerarios</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Aeronaves" asp-action="Index">Aeronaves y Flota</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Aeropuertos" asp-action="Index">Aeropuertos</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Rutas" asp-action="Index">Rutas y Tarifas</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Catalogos" asp-action="Index">Catálogos del Sistema</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Gestion">Pasajeros y Reservas</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Admin" asp-action="Reportes">Reportes Operacionales</a></li>
+                                        <li><hr class="dropdown-divider border-secondary" /></li>
+                                        <li>
+                                            <a class="dropdown-item fw-semibold text-altevia-gold" asp-area="" asp-controller="GestionUsuariosPermisos" asp-action="Index">
+                                                GESTIÓN DE USUARIOS Y PERMISOS
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @RenderBody()
+    </main>
+
+    <footer class="footer-altevia">
+        <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 small">
+            <div>
+                <strong class="text-altevia-gold">ALTÉVIA — AEROLÍNEA VIP</strong> · Flota Embraer Phenom 300E · Quito · Guayaquil · Manta · Galápagos
+            </div>
+            <div>
+                Sistema Web ASP.NET Core 9.0 Asíncrono (SQL Server Identity + MongoDB) · <a class="text-altevia-gold text-decoration-none" asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/validacion-es.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
