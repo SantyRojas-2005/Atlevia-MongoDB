@@ -1,0 +1,123 @@
+@model MoldeMVC_Core.Models.Reserva
+
+@section Title { Confirmar reserva de pasajes }
+
+<div class="container py-5">
+    <partial name="_PasosCompra" model="3" />
+
+    <div class="mb-4">
+        <h1 class="h3 text-altevia-blue mb-1">Reserva de pasajes</h1>
+        <p class="text-muted small mb-0">Verifique su itinerario, pasajeros y asientos antes de registrar la reserva.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+    }
+
+    <div class="card card-reserva p-4 mb-4">
+        <h2 class="h6 text-altevia-blue mb-3">Itinerario seleccionado</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tramo</th>
+                        <th>Vuelo</th>
+                        <th>Ruta</th>
+                        <th>Fecha</th>
+                        <th>Horario</th>
+                        <th>Tarifa / pasajero</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Tramos.Count; i++)
+                    {
+                        var t = Model.Tramos[i];
+                        <tr>
+                            <td>@(i + 1)</td>
+                            <td>@t.CodigoVuelo</td>
+                            <td>@t.RutaLocalidadesTexto</td>
+                            <td>@t.FechaTexto</td>
+                            <td>@t.HorarioTexto</td>
+                            <td>@t.PrecioTexto</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card card-reserva p-4 mb-4">
+        <h2 class="h6 text-altevia-blue mb-3">Pasajeros y asientos</h2>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Pasajero</th>
+                        <th>Documento</th>
+                        @for (int t = 0; t < Model.Tramos.Count; t++)
+                        {
+                            <th>Asiento tramo @(t + 1)</th>
+                        }
+                        <th class="text-end">Importe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.PasajerosFormulario)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@p.NombreCompleto</td>
+                            <td>@p.DocumentoTexto</td>
+                            @foreach (var asig in p.AsientosPorTramo)
+                            {
+                                <td><span class="badge bg-dark text-warning">@asig</span></td>
+                            }
+                            <td class="text-end">@p.ImporteEstimadoTexto</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="@(2 + Model.Tramos.Count)" class="text-end">Total estimado:</th>
+                        <th class="text-end fs-5 text-altevia-blue">@Model.TotalTexto</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        <div class="mt-2 small">
+            Estado tras confirmar: <span class="badge bg-warning text-dark">Reserva pendiente de pago</span>
+        </div>
+    </div>
+
+    <form asp-action="Confirmar" method="post" data-disable-on-submit="true">
+        @Html.AntiForgeryToken()
+
+        <div class="card card-reserva p-4">
+            <div class="alert alert-light border small text-muted mb-3">
+                @Model.PoliticaRetencionTexto
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="AceptaCondiciones" class="form-check-input" />
+                <label asp-for="AceptaCondiciones" class="form-check-label small fw-semibold">
+                    Acepto las condiciones de la reserva <span class="text-danger">*</span>
+                </label>
+                <span asp-validation-for="AceptaCondiciones" class="text-danger small d-block"></span>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button type="submit" name="AccionConfirmacion" value="reservar" class="btn btn-outline-gold" data-loading-text="Registrando reserva…">
+                    Confirmar reserva (pagar luego)
+                </button>
+                <button type="submit" name="AccionConfirmacion" value="pagar" class="btn btn-altevia" data-loading-text="Registrando reserva…">
+                    Confirmar y pagar ahora
+                </button>
+                <a asp-action="Pasajeros" class="btn btn-outline-secondary">Volver a modificar</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

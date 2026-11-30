@@ -1,0 +1,107 @@
+@model MoldeMVC_Core.Models.Reserva
+
+@section Title { Registro de datos del pasajero }
+
+<div class="container py-5">
+    <partial name="_PasosCompra" model="2" />
+
+    <div class="mb-4">
+        <h1 class="h3 text-altevia-blue mb-1">Registro de datos del pasajero</h1>
+        <p class="text-muted small mb-0">Ingrese la información de cada persona que viajará en esta reserva.</p>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+    }
+
+    <form asp-action="Pasajeros" method="post" data-disable-on-submit="true">
+        @Html.AntiForgeryToken()
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+
+                @for (int i = 0; i < Model.PasajerosFormulario.Count; i++)
+                {
+                    <div class="card card-reserva p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-3 border-bottom">
+                            <h2 class="h6 text-altevia-blue mb-0">Pasajero @(i + 1)</h2>
+                            <span class="badge-altevia-gold">@Model.PasajerosFormulario[i].AsientosResumen</span>
+                        </div>
+
+                        <input type="hidden" asp-for="PasajerosFormulario[i].IndiceFormulario" />
+                        <input type="hidden" asp-for="PasajerosFormulario[i].AsientosResumen" />
+
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <label asp-for="PasajerosFormulario[i].tipoDocumentoCodigo" class="form-label">Tipo de documento <span class="text-danger">*</span></label>
+                                <select asp-for="PasajerosFormulario[i].tipoDocumentoCodigo" asp-items="Model.TiposDocumento" class="form-select"></select>
+                                <span asp-validation-for="PasajerosFormulario[i].tipoDocumentoCodigo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-7">
+                                <label asp-for="PasajerosFormulario[i].numeroDocumento" class="form-label">Número de documento <span class="text-danger">*</span></label>
+                                <input asp-for="PasajerosFormulario[i].numeroDocumento" class="form-control" placeholder="Cédula (10 dígitos) o Pasaporte" />
+                                <span asp-validation-for="PasajerosFormulario[i].numeroDocumento" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PasajerosFormulario[i].nombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                                <input asp-for="PasajerosFormulario[i].nombres" class="form-control" />
+                                <span asp-validation-for="PasajerosFormulario[i].nombres" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="PasajerosFormulario[i].apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                                <input asp-for="PasajerosFormulario[i].apellidos" class="form-control" />
+                                <span asp-validation-for="PasajerosFormulario[i].apellidos" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PasajerosFormulario[i].fechaNacimiento" class="form-label">Fecha de nacimiento (opcional)</label>
+                                <input asp-for="PasajerosFormulario[i].fechaNacimiento" type="date" class="form-control" />
+                                <span asp-validation-for="PasajerosFormulario[i].fechaNacimiento" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PasajerosFormulario[i].correo" class="form-label">Correo (opcional)</label>
+                                <input asp-for="PasajerosFormulario[i].correo" class="form-control" placeholder="correo@ejemplo.com" />
+                                <span asp-validation-for="PasajerosFormulario[i].correo" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label asp-for="PasajerosFormulario[i].telefono" class="form-label">Teléfono (opcional)</label>
+                                <input asp-for="PasajerosFormulario[i].telefono" class="form-control" placeholder="0990000000" />
+                                <span asp-validation-for="PasajerosFormulario[i].telefono" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-altevia" data-loading-text="Validando datos…">Continuar a confirmación</button>
+                    <a asp-action="SeleccionAsiento" asp-route-id="@Model.VueloPrincipalId" asp-route-itinerarioId="@Model.ItinerarioId" asp-route-pasajeros="@Model.CantidadPasajeros"
+                       class="btn btn-outline-secondary">Regresar a asientos</a>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card card-reserva p-4">
+                    <h2 class="h6 text-altevia-blue mb-3">Resumen del itinerario</h2>
+                    @foreach (var t in Model.Tramos)
+                    {
+                        <div class="border-bottom pb-2 mb-2 small">
+                            <div class="fw-semibold">@t.CodigoVuelo · @t.RutaLocalidadesTexto</div>
+                            <div class="text-muted">@t.FechaTexto · @t.HorarioTexto</div>
+                            <div class="text-altevia-blue fw-semibold">@t.PrecioTexto / pasajero</div>
+                        </div>
+                    }
+                    <div class="small text-muted mt-2">
+                        Total pasajeros: <strong>@Model.CantidadPasajeros</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

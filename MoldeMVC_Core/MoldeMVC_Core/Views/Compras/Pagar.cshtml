@@ -1,0 +1,273 @@
+@model MoldeMVC_Core.Models.Compra
+
+@section Title { Proceso de compra y pago }
+
+@{
+    // Datos de la marca seleccionada al cargar la página (por ejemplo, después de un error del servidor):
+    // American Express = tarjeta de 15 dígitos y código de 4; Diners Club = 14; Visa y Mastercard = 16.
+    var marcaInicial = Model.MarcasTarjeta?.FirstOrDefault(m => m.codigo == Model.MarcaTarjetaCodigo);
+    int longNumeroInicial = marcaInicial?.longitudNumero ?? 16;
+    int longCvvInicial = marcaInicial?.longitudCodigoSeguridad ?? 3;
+    string marcaInicialTexto = marcaInicial?.descripcion ?? "la tarjeta";
+}
+
+<div class="container py-5">
+    <partial name="_PasosCompra" model="4" />
+
+    <div class="alert alert-info small" role="alert">
+        <strong>Aviso:</strong> @Model.MensajeInfo
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+    }
+
+    @if (Model.YaPagadaOCancelada)
+    {
+        <div class="card card-reserva p-4 text-center">
+            <h1 class="h4 text-altevia-blue mb-2">Operación no disponible para pago</h1>
+            <p class="text-muted mb-4">La reserva <strong>@Model.CodigoReservaTexto</strong> tiene estado <strong>@(Model.ReservaAsociada?.estado ?? Model.estado)</strong>.</p>
+            <div>
+                <a asp-action="Confirmacion" asp-route-id="@Model.reservaId" class="btn btn-altevia">Ver detalle de operación</a>
+                <a asp-controller="Reservas" asp-action="MisReservas" class="btn btn-outline-secondary ms-2">Ir a mis reservas</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-reserva p-4">
+                    <h1 class="h4 text-altevia-blue mb-3">Método de pago simulado</h1>
+
+                    <form asp-action="Pagar" asp-route-id="@Model.reservaId" method="post" id="formPagoSimulado">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Método de pago <span class="text-danger">*</span></label>
+                            <div class="d-flex flex-wrap gap-3">
+                                @foreach (var m in Model.MetodosPago)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="MetodoPagoCodigo" id="met_@m.codigo"
+                                               value="@m.codigo" checked="@(Model.MetodoPagoCodigo == m.codigo)" />
+                                        <label class="form-check-label small" for="met_@m.codigo">@m.descripcion</label>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label d-block">Marca de la tarjeta <span class="text-danger">*</span></label>
+                            <input type="hidden" asp-for="MarcaTarjetaCodigo" id="MarcaTarjetaCodigo" />
+                            <div class="row g-2">
+                                @foreach (var marca in Model.MarcasTarjeta ?? new List<MoldeMVC_Core.Models.Catalogo>())
+                                {
+                                    var imgSrc = Url.Content($"~/img/tarjetas/{marca.codigo.ToLowerInvariant()}.svg");
+                                    <div class="col-6 col-sm-3">
+                                        <div class="marca-tarjeta-card @(Model.MarcaTarjetaCodigo == marca.codigo ? "activa" : "")"
+                                             data-marca="@marca.codigo"
+                                             data-desc="@marca.descripcion"
+                                             data-long="@(marca.longitudNumero ?? 16)"
+                                             data-cvv="@(marca.longitudCodigoSeguridad ?? 3)">
+                                            <img src="@imgSrc" alt="@marca.descripcion" style="height:34px; width:auto;" />
+                                            <div class="small fw-semibold mt-1">@marca.descripcion</div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumeroTarjeta" class="form-label">Número de tarjeta <span class="text-danger">*</span></label>
+                            <input asp-for="NumeroTarjeta" id="NumeroTarjeta" class="form-control" maxlength="@longNumeroInicial" inputmode="numeric" autocomplete="off" placeholder="Solo dígitos (ej. 4111111111111111)" />
+                            <div class="form-text small" id="ayudaNumeroTarjeta">Solo números · @longNumeroInicial dígitos para @marcaInicialTexto (terminada en 0000 simula rechazo).</div>
+                            <span asp-validation-for="NumeroTarjeta" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NombreTitular" class="form-label">Nombre del titular <span class="text-danger">*</span></label>
+                            <input asp-for="NombreTitular" id="NombreTitular" class="form-control" placeholder="Como aparece en la tarjeta" />
+                            <span asp-validation-for="NombreTitular" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <label asp-for="Vencimiento" class="form-label">Vencimiento (MM/AA) <span class="text-danger">*</span></label>
+                                <input asp-for="Vencimiento" id="Vencimiento" class="form-control" maxlength="5" placeholder="12/28" />
+                                <span asp-validation-for="Vencimiento" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="CodigoSeguridad" class="form-label">Código de seguridad <span class="text-danger">*</span></label>
+                                <input asp-for="CodigoSeguridad" id="CodigoSeguridad" type="password" class="form-control" maxlength="@longCvvInicial" inputmode="numeric" autocomplete="off" placeholder="@(new string('•', longCvvInicial))" />
+                                <div class="form-text small" id="ayudaCvv">@longCvvInicial dígitos para @marcaInicialTexto</div>
+                                <span asp-validation-for="CodigoSeguridad" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" id="btnAbrirModalPago" class="btn btn-altevia">Pagar @Model.ImporteTexto</button>
+                            <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@Model.reservaId" class="btn btn-outline-secondary">Volver</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card card-reserva p-4">
+                    <h2 class="h6 text-altevia-blue mb-3">Resumen de compra</h2>
+                    <dl class="row small mb-0">
+                        <dt class="col-5">Reserva</dt><dd class="col-7 fw-semibold">@Model.CodigoReservaTexto</dd>
+                        <dt class="col-5">Ruta</dt><dd class="col-7">@Model.RutaResumen</dd>
+                        <dt class="col-5">Fecha</dt><dd class="col-7">@Model.FechaViajeTexto</dd>
+                        <dt class="col-5">Horario</dt><dd class="col-7">@Model.HorarioTexto</dd>
+                        <dt class="col-5">Pasajeros</dt><dd class="col-7">@Model.NombresPasajeros</dd>
+                        <dt class="col-5">Asientos</dt><dd class="col-7">@Model.AsientosTexto</dd>
+                        <dt class="col-5">Estado compra</dt><dd class="col-7"><span class="badge @Model.EstadoBadge">@Model.estado</span></dd>
+                        <dt class="col-5 pt-2 border-top mt-2">Total</dt><dd class="col-7 pt-2 border-top mt-2 fs-5 fw-bold text-altevia-blue">@Model.ImporteTexto</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de confirmación antes de enviar POST -->
+        <div class="modal fade" id="modalConfirmarPago" tabindex="-1" aria-labelledby="modalPagoTitulo" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-dark-blue text-white">
+                        <h2 class="modal-title h5" id="modalPagoTitulo">¿Está seguro de que desea realizar este pago?</h2>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                    </div>
+                    <div class="modal-body small">
+                        <div class="row g-2">
+                            <div class="col-6"><strong>Monto total:</strong> @Model.ImporteTexto</div>
+                            <div class="col-6"><strong>Reserva:</strong> @Model.CodigoReservaTexto</div>
+                            <div class="col-6"><strong>Ruta:</strong> @Model.RutaResumen</div>
+                            <div class="col-6"><strong>Fecha:</strong> @Model.FechaViajeTexto</div>
+                            <div class="col-12"><strong>Método:</strong> <span id="modalResumenMetodo">—</span></div>
+                            <div class="col-12"><strong>Estado:</strong> <span class="badge bg-secondary">Pago simulado sin procesar</span></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" id="btnConfirmarEnvioPago" class="btn btn-altevia">Pagar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            var $form = $("#formPagoSimulado");
+            var marcaActual = {
+                longNum: @longNumeroInicial,
+                longCvv: @longCvvInicial,
+                desc: "@marcaInicialTexto"
+            };
+
+            // Valida el largo exacto según la marca elegida (mensajes en español)
+            if ($.validator) {
+                $.validator.addMethod("largoTarjetaMarca", function (value, element) {
+                    return this.optional(element) || value.length === marcaActual.longNum;
+                }, function () {
+                    return "El número de tarjeta debe tener " + marcaActual.longNum + " dígitos para " + marcaActual.desc + ".";
+                });
+                $.validator.addMethod("largoCvvMarca", function (value, element) {
+                    return this.optional(element) || value.length === marcaActual.longCvv;
+                }, function () {
+                    return "El código de seguridad debe tener " + marcaActual.longCvv + " dígitos para " + marcaActual.desc + ".";
+                });
+                if (!$form.data("validator") && $.validator.unobtrusive) {
+                    $.validator.unobtrusive.parse($form);
+                }
+                $("#NumeroTarjeta").rules("add", { largoTarjetaMarca: true });
+                $("#CodigoSeguridad").rules("add", { largoCvvMarca: true });
+            }
+
+            // Quita un mensaje de error que venía del servidor para ese campo (ya no aplica al cambiar la marca o el valor)
+            function limpiarErrorServidor(nombre) {
+                $("[data-valmsg-for='" + nombre + "']").removeClass("field-validation-error").addClass("field-validation-valid").empty();
+                $("#" + nombre).removeClass("input-validation-error");
+            }
+
+            function aplicarMarca(longNum, longCvv, desc, esCambio) {
+                marcaActual.longNum = longNum;
+                marcaActual.longCvv = longCvv;
+                marcaActual.desc = desc;
+
+                var $num = $("#NumeroTarjeta");
+                var $cvv = $("#CodigoSeguridad");
+                $num.attr("maxlength", longNum);
+                $cvv.attr("maxlength", longCvv).attr("placeholder", new Array(longCvv + 1).join("\u2022"));
+                // Si lo escrito es más largo que lo permitido por la nueva marca, se recorta
+                if ($num.val().length > longNum) $num.val($num.val().slice(0, longNum));
+                if ($cvv.val().length > longCvv) $cvv.val($cvv.val().slice(0, longCvv));
+
+                $("#ayudaNumeroTarjeta").text("Solo números · " + longNum + " dígitos para " + desc + " (terminada en 0000 simula rechazo).");
+                $("#ayudaCvv").text(longCvv + " dígitos para " + desc);
+
+                if (esCambio) {
+                    limpiarErrorServidor("NumeroTarjeta");
+                    limpiarErrorServidor("CodigoSeguridad");
+                    // Si ya hay algo escrito, se revalida con las reglas de la nueva marca
+                    if ($.fn.valid) {
+                        if ($num.val()) $num.valid();
+                        if ($cvv.val()) $cvv.valid();
+                    }
+                }
+            }
+
+            function actualizarMarca($card) {
+                $(".marca-tarjeta-card").removeClass("activa");
+                $card.addClass("activa");
+                $("#MarcaTarjetaCodigo").val($card.data("marca"));
+                aplicarMarca(parseInt($card.data("long")) || 16, parseInt($card.data("cvv")) || 3, $card.data("desc"), true);
+            }
+
+            $(".marca-tarjeta-card").on("click", function () {
+                actualizarMarca($(this));
+            });
+
+            // Estado inicial: la marca que ya viene seleccionada (si la hay) fija los largos desde el primer momento
+            var $activa = $(".marca-tarjeta-card.activa").first();
+            if ($activa.length) {
+                aplicarMarca(parseInt($activa.data("long")) || 16, parseInt($activa.data("cvv")) || 3, $activa.data("desc"), false);
+            }
+
+            $("#NumeroTarjeta, #CodigoSeguridad").on("input", function () {
+                this.value = this.value.replace(/\D/g, "").slice(0, parseInt($(this).attr("maxlength")) || undefined);
+                limpiarErrorServidor(this.id);
+            });
+
+            $("#Vencimiento").on("input", function () {
+                var v = this.value.replace(/\D/g, "").slice(0, 4);
+                this.value = v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v;
+            });
+
+            var modalEl = document.getElementById("modalConfirmarPago");
+            var modal = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+            $("#btnAbrirModalPago").on("click", function () {
+                if ($form.valid && !$form.valid()) return;
+
+                var num = $("#NumeroTarjeta").val() || "";
+                var ult4 = num.length >= 4 ? num.slice(-4) : "****";
+                var marca = $(".marca-tarjeta-card.activa").data("desc") || $("#MarcaTarjetaCodigo").val();
+                var met = $("input[name='MetodoPagoCodigo']:checked").next("label").text();
+                $("#modalResumenMetodo").text(met + " · " + marca + " **** " + ult4);
+                if (modal) modal.show();
+            });
+
+            $("#btnConfirmarEnvioPago").on("click", function () {
+                $(this).prop("disabled", true).text("Procesando pago simulado…");
+                $("#formPagoSimulado").trigger("submit");
+            });
+        });
+    </script>
+}

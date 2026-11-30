@@ -1,0 +1,119 @@
+@model MoldeMVC_Core.Models.Reserva
+
+@section Title { Mis reservas }
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <span class="badge-altevia-gold mb-2 d-inline-block">Área del Cliente</span>
+            <h1 class="h3 text-altevia-blue mb-0">Mis reservas</h1>
+        </div>
+        <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-altevia">Nueva reserva</a>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.MensajeError))
+    {
+        <div class="alert alert-danger" role="alert">@Model.MensajeError</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.MensajeExito))
+    {
+        <div class="alert alert-success" role="alert">@Model.MensajeExito</div>
+    }
+
+    <div class="card card-reserva p-3 mb-4">
+        <form asp-action="MisReservas" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="filtroDesde" class="form-label">Fecha de viaje desde (opcional)</label>
+                <input id="filtroDesde" name="fechaDesde" type="date" class="form-control" value="@(Model.FiltroFechaDesde?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label for="filtroHasta" class="form-label">Hasta (opcional)</label>
+                <input id="filtroHasta" name="fechaHasta" type="date" class="form-control" value="@(Model.FiltroFechaHasta?.ToString("yyyy-MM-dd"))" />
+            </div>
+            <div class="col-md-3">
+                <label for="filtroEstado" class="form-label">Estado</label>
+                <select id="filtroEstado" name="estado" asp-for="FiltroEstado" asp-items="Model.EstadosLista" class="form-select"></select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-altevia flex-grow-1">Filtrar</button>
+                <a asp-action="MisReservas" class="btn btn-outline-secondary">Limpiar</a>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.ListadoReservas.Count == 0)
+    {
+        <div class="card card-reserva p-5 text-center">
+            <h2 class="h5 text-altevia-blue mb-2">Aún no tiene reservas registradas para los filtros actuales</h2>
+            <p class="text-muted small mb-4">Explore nuestros vuelos disponibles para iniciar una reserva.</p>
+            <div>
+                <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-altevia">Buscar vuelos</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card card-reserva p-0 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Fecha viaje</th>
+                            <th>Ruta</th>
+                            <th>Pasajeros</th>
+                            <th>Reserva</th>
+                            <th>Compra</th>
+                            <th>Total</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.ListadoReservas)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-altevia-blue">
+                                    @r.CodigoTexto
+                                    @if (!string.IsNullOrEmpty(r.AvisoExpiracion))
+                                    {
+                                        <div class="small text-warning fw-normal">@r.AvisoExpiracion</div>
+                                    }
+                                </td>
+                                <td>@r.FechaViajeTexto</td>
+                                <td>@r.RutaResumen</td>
+                                <td>@r.CantidadPasajeros</td>
+                                <td><span class="badge @r.EstadoBadge">@r.estado</span></td>
+                                <td><span class="badge @r.EstadoCompraBadge">@r.EstadoCompra</span></td>
+                                <td class="fw-semibold">@r.TotalTexto</td>
+                                <td class="text-end">
+                                    <a asp-action="Gestionar" asp-route-id="@r._id" class="btn btn-sm btn-outline-secondary">Ver detalle</a>
+                                    @if (r.PuedePagar)
+                                    {
+                                        <a asp-controller="Compras" asp-action="Pagar" asp-route-id="@r._id" class="btn btn-sm btn-altevia ms-1">Pagar</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav class="mt-3" aria-label="Paginación de reservas">
+                <ul class="pagination justify-content-center">
+                    @for (int p = 1; p <= Model.TotalPaginas; p++)
+                    {
+                        <li class="page-item @(p == Model.PaginaActual ? "active" : "")">
+                            <a class="page-link" asp-action="MisReservas" asp-route-pagina="@p"
+                               asp-route-estado="@Model.FiltroEstado"
+                               asp-route-fechaDesde="@Model.FiltroFechaDesde?.ToString("yyyy-MM-dd")"
+                               asp-route-fechaHasta="@Model.FiltroFechaHasta?.ToString("yyyy-MM-dd")">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>
