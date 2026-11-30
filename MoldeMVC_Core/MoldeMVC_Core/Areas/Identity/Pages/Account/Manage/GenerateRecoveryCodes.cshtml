@@ -1,0 +1,26 @@
+﻿@page
+@model GenerateRecoveryCodesModel
+
+@section Title { Generar códigos de recuperación de la autenticación en dos pasos (2FA) }
+
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Generar códigos de recuperación de la autenticación en dos pasos (2FA)</h3>
+<div class="alert alert-warning" role="alert">
+    <p>
+        <span class="glyphicon glyphicon-warning-sign"></span>
+        <strong>Guarde estos códigos en un lugar seguro.</strong>
+    </p>
+    <p>
+        Si pierde su dispositivo y no tiene los códigos de recuperación, perderá el acceso a su cuenta.
+    </p>
+    <p>
+        Generar nuevos códigos de recuperación no cambia las claves usadas en las aplicaciones autenticadoras. Si desea cambiar la clave de una aplicación autenticadora, debe <a asp-page="./ResetAuthenticator">restablecer sus claves del autenticador.</a>
+    </p>
+</div>
+<div>
+    <form method="post">
+        <button class="btn btn-danger" type="submit">Generar códigos de recuperación</button>
+    </form>
+</div>
+

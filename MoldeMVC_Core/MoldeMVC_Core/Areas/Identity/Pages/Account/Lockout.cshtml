@@ -1,0 +1,18 @@
+﻿@page
+@model LockoutModel
+
+@section Title { Cuenta bloqueada }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-reserva p-5 text-center">
+                <h1 class="h3 text-altevia-blue mb-3">Cuenta temporalmente bloqueada</h1>
+                <p class="text-muted mb-4">
+                    Esta cuenta se encuentra bloqueada por múltiples intentos fallidos o fue desactivada por un administrador.
+                </p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-altevia">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+</div>

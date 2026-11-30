@@ -1,0 +1,24 @@
+﻿@page
+@model Disable2faModel
+
+@section Title { Desactivar la autenticación en dos pasos (2FA) }
+
+
+<partial name="_StatusMessage" for="StatusMessage" />
+<h3>Desactivar la autenticación en dos pasos (2FA)</h3>
+
+<div class="alert alert-warning" role="alert">
+    <p>
+        <strong>Esta acción solo desactiva la autenticación en dos pasos.</strong>
+    </p>
+    <p>
+        Desactivarla no cambia las claves usadas en las aplicaciones autenticadoras. Si desea cambiar la clave de una aplicación autenticadora, debe <a asp-page="./ResetAuthenticator">restablecer sus claves del autenticador.</a>
+    </p>
+</div>
+
+<div>
+    <form method="post">
+        <button class="btn btn-danger" type="submit">Desactivar 2FA</button>
+    </form>
+</div>
+

@@ -1,0 +1,16 @@
+﻿@page
+@model AccessDeniedModel
+
+@section Title { Acceso denegado }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-reserva p-5 text-center">
+                <h1 class="h3 text-altevia-blue mb-3">Acceso no autorizado</h1>
+                <p class="text-muted mb-4">No tiene permisos suficientes para acceder a esta sección del sistema.</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-altevia">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+</div>
