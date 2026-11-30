@@ -1,0 +1,24 @@
+﻿@page
+@model ErrorModel
+
+@section Title { Error }
+
+
+<h1 class="text-danger">Error.</h1>
+<h2 class="text-danger">Ocurrió un error al procesar su solicitud.</h2>
+
+@if (Model.ShowRequestId)
+{
+    <p>
+        <strong>ID de seguimiento:</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<h3>Modo de desarrollo</h3>
+<p>
+    Cambiar al entorno de <strong>Development</strong> mostrará información más detallada sobre el error ocurrido.
+</p>
+<p>
+    <strong>El entorno de desarrollo no debe habilitarse en aplicaciones publicadas</strong>, porque puede mostrar a los usuarios información sensible de las excepciones. Para depurar en local, active el entorno de desarrollo definiendo la variable de entorno <strong>ASPNETCORE_ENVIRONMENT</strong> como <strong>Development</strong> y reiniciando la aplicación.
+</p>
+

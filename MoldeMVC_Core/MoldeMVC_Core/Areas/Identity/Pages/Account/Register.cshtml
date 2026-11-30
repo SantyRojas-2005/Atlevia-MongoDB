@@ -1,0 +1,123 @@
+﻿@page
+@model RegisterModel
+
+@section Title { Crear cuenta }
+
+<div class="container py-5">
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-8">
+            <div class="card card-reserva p-4 p-md-5">
+                <div class="mb-4">
+                    <span class="badge-altevia-gold mb-2 d-inline-block">Registro de Usuario</span>
+                    <h1 class="h3 text-altevia-blue mb-1">Crear cuenta</h1>
+                    <p class="text-muted small mb-0">Complete sus datos para reservar y gestionar sus vuelos privados ALTÉVIA.</p>
+                </div>
+
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.Nombres" class="form-label">Nombres <span class="text-danger">*</span></label>
+                            <input asp-for="Input.Nombres" class="form-control" placeholder="Ej.: María José" />
+                            <span asp-validation-for="Input.Nombres" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Apellidos" class="form-label">Apellidos <span class="text-danger">*</span></label>
+                            <input asp-for="Input.Apellidos" class="form-control" placeholder="Ej.: Pérez Torres" />
+                            <span asp-validation-for="Input.Apellidos" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.UserName" class="form-label">Nombre de usuario <span class="text-danger">*</span></label>
+                            <input asp-for="Input.UserName" class="form-control" autocomplete="username" placeholder="4–50 caracteres" />
+                            <span asp-validation-for="Input.UserName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.Email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="correo@ejemplo.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.Password" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                            <div class="form-text small">Mínimo 8 caracteres · mayúscula · minúscula · número · carácter especial</div>
+                            <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.ConfirmPassword" class="form-label">Confirmar contraseña <span class="text-danger">*</span></label>
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="••••••••" />
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Input.RolSeleccionado" class="form-label">Rol asignado <span class="text-danger">*</span></label>
+                            @if (Model.EsSuperUsuario)
+                            {
+                                <select asp-for="Input.RolSeleccionado" asp-items="Model.RolesDisponibles" class="form-select"></select>
+                                <div class="form-text small">Sesión de SuperUsuario: puede asignar cualquiera de los 4 roles funcionales.</div>
+                            }
+                            else
+                            {
+                                <select asp-for="Input.RolSeleccionado" asp-items="Model.RolesDisponibles" class="form-select"></select>
+                                <div class="form-text small">Registro público habilitado exclusivamente para el rol <strong>Cliente</strong>.</div>
+                            }
+                            <span asp-validation-for="Input.RolSeleccionado" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="border rounded p-3 bg-light small text-muted" style="max-height: 110px; overflow-y: auto;">
+                                <strong>Aviso de privacidad y condiciones de uso (Proyecto Académico Aerolínea VIP):</strong>
+                                Sus credenciales y datos de acceso se gestionan en SQL Server mediante ASP.NET Core Identity con hash seguro.
+                                Los datos operacionales de vuelos, reservas, pasajeros y pagos simulados se almacenan en MongoDB únicamente con fines académicos.
+                                Las operaciones comerciales simuladas no generan cobros reales ni documentos tributarios válidos.
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input asp-for="Input.AceptoCondiciones" class="form-check-input" />
+                                <label asp-for="Input.AceptoCondiciones" class="form-check-label small">
+                                    Acepto el aviso de privacidad y las condiciones <span class="text-danger">*</span>
+                                </label>
+                            </div>
+                            <span asp-validation-for="Input.AceptoCondiciones" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <button id="registerSubmit" type="submit" class="btn btn-altevia" data-loading-text="Creando cuenta…">Crear cuenta</button>
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary px-4 py-3 text-uppercase small">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card card-reserva p-4 bg-dark-blue text-white border-0 h-100">
+                <span class="text-altevia-gold text-uppercase small ls-2 mb-2">Acceso Federado</span>
+                <h2 class="h5 text-white mb-3">Registrarse con una cuenta externa</h2>
+                <p class="small text-white-50 mb-4">
+                    También puede autenticarse directamente con su cuenta de @(Model.ExternalLogins == null || Model.ExternalLogins.Count == 0 ? "un proveedor externo" : string.Join(" o ", Model.ExternalLogins.Select(proveedor => proveedor.DisplayName))); se creará su perfil con rol <strong>Cliente</strong>.
+                </p>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+                {
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn btn-outline-gold py-3" name="provider" value="@provider.Name">
+                                Registrarse con @provider.DisplayName
+                            </button>
+                        }
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

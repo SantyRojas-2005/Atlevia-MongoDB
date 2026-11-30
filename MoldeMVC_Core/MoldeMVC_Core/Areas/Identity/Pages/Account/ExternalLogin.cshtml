@@ -1,0 +1,31 @@
+﻿@page
+@model ExternalLoginModel
+
+@section Title { Vincular cuenta externa }
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card card-reserva p-4 p-md-5">
+                <h1 class="h3 text-altevia-blue mb-2">Asociar cuenta de @Model.ProviderDisplayName</h1>
+                <p class="text-muted small mb-4">
+                    Autenticación exitosa con <strong>@Model.ProviderDisplayName</strong>. Confirme su correo electrónico para finalizar el acceso (se asignará el rol <strong>Cliente</strong>).
+                </p>
+
+                <form asp-page-handler="Confirmation" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label">Correo electrónico <span class="text-danger">*</span></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="email" placeholder="correo@ejemplo.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                    <button type="submit" class="btn btn-altevia w-100">Confirmar acceso</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

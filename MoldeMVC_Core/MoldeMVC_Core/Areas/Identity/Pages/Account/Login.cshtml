@@ -1,0 +1,89 @@
+﻿@page
+@model LoginModel
+
+@section Title { Iniciar sesión }
+
+<div class="container py-5">
+    <div class="row justify-content-center align-items-stretch g-4">
+        <div class="col-lg-5">
+            <div class="card card-reserva p-4 p-md-5 h-100">
+                <div class="text-center mb-4">
+                    <span class="badge-altevia-gold mb-2 d-inline-block">Acceso Seguro</span>
+                    <h1 class="h3 text-altevia-blue mb-1">Iniciar sesión</h1>
+                    <p class="text-muted small mb-0">Ingrese con su usuario o correo electrónico</p>
+                </div>
+
+                <form id="account" method="post" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.UserName" class="form-label">Nombre de usuario o correo <span class="text-danger">*</span></label>
+                        <input asp-for="Input.UserName" class="form-control" autocomplete="username" aria-required="true" placeholder="usuario o correo@ejemplo.com" />
+                        <span asp-validation-for="Input.UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Password" class="form-label">Contraseña <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input asp-for="Input.Password" id="loginPassword" class="form-control" autocomplete="current-password" aria-required="true" placeholder="••••••••" />
+                            <button type="button" class="btn btn-outline-secondary btn-sm toggle-password" data-target="#loginPassword" aria-label="Mostrar u ocultar contraseña">
+                                Mostrar
+                            </button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" asp-for="Input.RememberMe" />
+                        <label asp-for="Input.RememberMe" class="form-check-label small">Recordarme en este dispositivo</label>
+                    </div>
+
+                    <button id="login-submit" type="submit" class="btn btn-altevia w-100 mb-3" data-loading-text="Verificando…">
+                        Iniciar sesión
+                    </button>
+
+                    <div class="d-flex justify-content-between small pt-2 border-top">
+                        <a id="forgot-password" asp-page="./ForgotPassword" class="text-decoration-none">¿Olvidó su contraseña?</a>
+                        <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-decoration-none fw-semibold">Crear cuenta</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-reserva p-4 p-md-5 h-100 bg-dark-blue text-white border-0">
+                <span class="text-altevia-gold text-uppercase small ls-2 mb-2">Inicio de sesión federado</span>
+                <h2 class="h4 text-white mb-3">Acceso con cuenta externa</h2>
+                <p class="small text-white-50 mb-4">
+                    Inicie sesión con su cuenta de @(Model.ExternalLogins == null || Model.ExternalLogins.Count == 0 ? "un proveedor externo" : string.Join(" o ", Model.ExternalLogins.Select(proveedor => proveedor.DisplayName))) (OAuth 2.0 / OpenID Connect).
+                </p>
+
+                @if ((Model.ExternalLogins?.Count ?? 0) == 0)
+                {
+                    <div class="alert alert-secondary small">
+                        No hay proveedores externos activos en la configuración actual.
+                    </div>
+                }
+                else
+                {
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn btn-outline-gold py-3" name="provider" value="@provider.Name" title="Iniciar sesión con @provider.DisplayName">
+                                Continuar con @provider.DisplayName
+                            </button>
+                        }
+                    </form>
+                }
+
+                <div class="mt-auto pt-4 border-top border-secondary small text-white-50">
+                    Si no posee cuenta previa, el acceso federado le registrará automáticamente con el perfil <strong>Cliente</strong>.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

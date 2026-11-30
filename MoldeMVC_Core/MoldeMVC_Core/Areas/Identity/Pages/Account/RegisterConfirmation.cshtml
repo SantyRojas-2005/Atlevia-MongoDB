@@ -1,0 +1,24 @@
+﻿@page
+@model RegisterConfirmationModel
+
+@section Title { Confirmación de registro }
+
+
+<h1>Confirmación de registro</h1>
+@{
+    if (@Model.DisplayConfirmAccountLink)
+    {
+<p>
+    Esta aplicación no tiene configurado un servicio real de envío de correos.
+    Normalmente se enviaría por correo: <a id="confirm-link" href="@Model.EmailConfirmationUrl">Haga clic aquí para confirmar su cuenta</a>
+</p>
+    }
+    else
+    {
+<p>
+        Revise su correo electrónico para confirmar su cuenta.
+</p>
+    }
+}
+
+
