@@ -1,0 +1,27 @@
+# .NET Core / Visual Studio build & IDE artifacts
+bin/
+obj/
+.vs/
+packages/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.nupkg
+*.snupkg
+
+# Delivery packages & temporary files
+*.zip
+*.log
+*.tmp
+
+# Local secrets & environment overrides
+.env
+.env.*
+secrets.json
+appsettings.*.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
