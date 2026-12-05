@@ -137,21 +137,58 @@ namespace MoldeMVC_Core.Controllers
 
             var ultimoPago = compra?.UltimoPago;
             var total = compra?.importe ?? asignaciones.Sum(a => a.importeTramo);
-            bool pagada = compra?.estado == "PAGADA";
-            bool rechazado = !pagada && ultimoPago?.estado == "RECHAZADO";
+            bool cancelada = reserva.estado == "CANCELADA" || compra?.estado == "ANULADA";
+            bool expirada = !cancelada && reserva.estado == "EXPIRADA";
+            bool pagada = !cancelada && !expirada && compra?.estado == "PAGADA";
+            bool rechazado = !cancelada && !expirada && !pagada && ultimoPago?.estado == "RECHAZADO";
+            bool tieneComprobantes = compra != null && compra.comprobantes.Count > 0;
 
-            string msg = pagada
-                ? $"Compra {reserva.CodigoTexto} pagada. Pago simulado aprobado {ultimoPago?.codigoOperacion}."
-                : rechazado
-                    ? $"El pago simulado fue rechazado ({ultimoPago?.codigoOperacion}). La reserva {reserva.CodigoTexto} sigue pendiente."
-                    : $"Reserva {reserva.CodigoTexto} registrada en estado {reserva.estado}. La compra continúa pendiente de pago.";
+            string msg;
+            string tipoAlerta;
 
+            if (cancelada)
+            {
+                msg = tieneComprobantes
+                    ? $"La reserva {reserva.CodigoTexto} fue cancelada y su compra quedó anulada. Puede consultar la nota de crédito académica en Comprobantes."
+                    : $"La reserva {reserva.CodigoTexto} fue cancelada. Los asientos fueron liberados y no admite pagos.";
+                tipoAlerta = "secondary";
+            }
+            else if (expirada)
+            {
+                msg = $"La reserva {reserva.CodigoTexto} expiró por falta de pago dentro del plazo de 2 horas. Los asientos fueron liberados y no admite pagos.";
+                tipoAlerta = "warning";
+            }
+            else if (pagada)
+            {
+                msg = $"Compra {reserva.CodigoTexto} pagada. Pago simulado aprobado {ultimoPago?.codigoOperacion}.";
+                tipoAlerta = "success";
+            }
+            else if (rechazado)
+            {
+                msg = $"El pago simulado fue rechazado ({ultimoPago?.codigoOperacion}). La reserva {reserva.CodigoTexto} sigue pendiente de pago.";
+                tipoAlerta = "danger";
+            }
+            else
+            {
+                msg = $"Reserva {reserva.CodigoTexto} registrada en estado {reserva.estado}. La compra continúa pendiente de pago.";
+                tipoAlerta = "info";
+            }
+
+            var estadoCompraFallback = cancelada ? "ANULADA" : expirada ? "EXPIRADA" : "PENDIENTE";
             var modelo = compra ?? new Compra
             {
                 reservaId = reserva._id,
                 moneda = "USD",
-                estado = "PENDIENTE"
+                estado = estadoCompraFallback
             };
+            if (expirada && modelo.estado == "PENDIENTE")
+            {
+                modelo.estado = "EXPIRADA";
+            }
+            else if (cancelada && modelo.estado == "PENDIENTE")
+            {
+                modelo.estado = "ANULADA";
+            }
 
             modelo.importe = total;
             modelo.ReservaAsociada = reserva;
@@ -159,7 +196,7 @@ namespace MoldeMVC_Core.Controllers
             modelo.EsCompraPagada = pagada;
             modelo.EsPagoRechazado = rechazado;
             modelo.MensajePrincipal = msg;
-            modelo.TipoAlerta = pagada ? "success" : rechazado ? "danger" : "info";
+            modelo.TipoAlerta = tipoAlerta;
 
             return modelo;
         }

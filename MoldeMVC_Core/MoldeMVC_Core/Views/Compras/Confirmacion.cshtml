@@ -27,7 +27,12 @@
                 <div class="small text-uppercase text-muted mb-1">Pago simulado</div>
                 <div class="fw-bold text-altevia-blue mb-1">@(Model.UltimoPago?.codigoOperacion ?? "Sin pago")</div>
                 <span class="badge @(Model.UltimoPago?.estado == "APROBADO" ? "bg-success" : Model.UltimoPago?.estado == "RECHAZADO" ? "bg-danger" : "bg-secondary")">
-                    @(Model.UltimoPago?.estado ?? "PENDIENTE")
+                    @(Model.UltimoPago?.estado
+                        ?? (Model.ReservaAsociada?.estado == "CANCELADA"
+                            ? "NO REALIZADO"
+                            : Model.ReservaAsociada?.estado == "EXPIRADA"
+                                ? "EXPIRADO"
+                                : "PENDIENTE"))
                 </span>
             </div>
         </div>
@@ -74,7 +79,7 @@
 
     <div class="d-flex flex-wrap gap-2">
         <a asp-controller="Reservas" asp-action="Gestionar" asp-route-id="@Model.reservaId" class="btn btn-outline-gold">Ver reserva</a>
-        @if (Model.EsCompraPagada)
+        @if (Model.EsCompraPagada || Model.comprobantes.Count > 0)
         {
             <a asp-controller="Comprobantes" asp-action="Index" class="btn btn-altevia">Consultar comprobante</a>
         }
