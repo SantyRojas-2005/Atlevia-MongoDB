@@ -208,17 +208,35 @@ namespace MoldeMVC_Core.Controllers
             var tramos = new List<Vuelo> { vuelo };
             bool esEscala = false;
 
-            if (!string.IsNullOrWhiteSpace(tramo2Id) && ObjectId.TryParse(tramo2Id, out _) && tramo2Id != id)
+            if (!string.IsNullOrWhiteSpace(tramo2Id))
             {
-                var v2 = await _mongo.Vuelos.Find(v => v._id == tramo2Id).FirstOrDefaultAsync();
-                if (v2 != null)
+                if (!ObjectId.TryParse(tramo2Id, out _) || tramo2Id == id)
                 {
-                    tramos = new List<Vuelo> { vuelo, v2 };
-                    esEscala = true;
+                    return RedirectToAction(nameof(Buscar), new { mensaje = "El segundo tramo indicado no es válido." });
                 }
+
+                var v2 = await _mongo.Vuelos.Find(v => v._id == tramo2Id).FirstOrDefaultAsync();
+                if (v2 == null)
+                {
+                    return RedirectToAction(nameof(Buscar), new { mensaje = "No se encontró el segundo tramo seleccionado." });
+                }
+
+                var (conexionValida, errorConexion) = Itinerario.ValidarConexionComercial(vuelo, v2);
+                if (!conexionValida)
+                {
+                    return RedirectToAction(nameof(Buscar), new { mensaje = errorConexion });
+                }
+
+                tramos = new List<Vuelo> { vuelo, v2 };
+                esEscala = true;
             }
-            else if (!string.IsNullOrWhiteSpace(itinerarioId) && ObjectId.TryParse(itinerarioId, out _))
+            else if (!string.IsNullOrWhiteSpace(itinerarioId))
             {
+                if (!ObjectId.TryParse(itinerarioId, out _))
+                {
+                    return RedirectToAction(nameof(Buscar), new { mensaje = "El itinerario indicado no es válido." });
+                }
+
                 var itin = await _mongo.Itinerarios.Find(i => i._id == itinerarioId).FirstOrDefaultAsync();
                 if (itin != null && itin.tramos.Count > 1)
                 {
@@ -227,18 +245,24 @@ namespace MoldeMVC_Core.Controllers
                     if (idx >= 0 && idx + 1 < ids.Count)
                     {
                         var v2 = await _mongo.Vuelos.Find(v => v._id == ids[idx + 1]).FirstOrDefaultAsync();
-                        if (v2 != null)
+                        if (v2 == null)
                         {
-                            tramos = new List<Vuelo> { vuelo, v2 };
-                            esEscala = true;
+                            return RedirectToAction(nameof(Buscar), new { mensaje = "El segundo tramo del itinerario no existe." });
                         }
+
+                        var (conexionValida, errorConexion) = Itinerario.ValidarConexionComercial(vuelo, v2);
+                        if (!conexionValida)
+                        {
+                            return RedirectToAction(nameof(Buscar), new { mensaje = errorConexion });
+                        }
+
+                        tramos = new List<Vuelo> { vuelo, v2 };
+                        esEscala = true;
                     }
                 }
             }
 
-            if (tramos.Count == 1 &&
-                ((tramos[0].ruta.origen.codigoIATA == "GYE" && tramos[0].ruta.destino.codigoIATA == "GPS") ||
-                 (tramos[0].ruta.origen.codigoIATA == "GPS" && tramos[0].ruta.destino.codigoIATA == "GYE")))
+            if (tramos.Count == 1 && Itinerario.EsTramoIndividualProhibidoGyeGps(tramos[0]))
             {
                 return RedirectToAction(nameof(Buscar), new
                 {

@@ -181,7 +181,7 @@ namespace MoldeMVC_Core.Models
         public string estado { get; set; } = default!;
     }
 
-    // Estructura auxiliar serializada en HttpContext.Session durante los pasos 1-3
+    // Estructura auxiliar almacenada en HttpContext.Session por claves simples durante los pasos 1-3
     public class ReservaEnCursoSession
     {
         public string VueloPrincipalId { get; set; } = string.Empty;

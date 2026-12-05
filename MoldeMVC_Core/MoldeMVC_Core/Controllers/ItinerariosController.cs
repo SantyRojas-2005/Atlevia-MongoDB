@@ -274,10 +274,19 @@ namespace MoldeMVC_Core.Controllers
                 return null;
             }
 
-            return vuelos
+            var ordenados = vuelos
                 .OrderBy(v => v.fechaOperacion)
                 .ThenBy(v => v.frecuencia.horaSalida)
                 .ToList();
+
+            var (continuo, errorContinuidad) = Itinerario.ValidarContinuidadTramos(ordenados);
+            if (!continuo)
+            {
+                ModelState.AddModelError(nameof(Itinerario.VuelosSeleccionadosIds), errorContinuidad!);
+                return null;
+            }
+
+            return ordenados;
         }
 
         private async Task CargarListasAsync(Itinerario form)

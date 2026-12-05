@@ -7,19 +7,44 @@ namespace MoldeMVC_Core.Controllers
 {
     public partial class ReservasController
     {
-        private async Task<List<Vuelo>> CargarTramosParaReservaAsync(string vueloPrincipalId, string? itinerarioId, string? tramo2Id = null)
+        private async Task<(List<Vuelo> Tramos, string? Error)> CargarTramosParaReservaAsync(
+            string vueloPrincipalId, string? itinerarioId, string? tramo2Id = null)
         {
             var principal = await _mongo.Vuelos.Find(v => v._id == vueloPrincipalId).FirstOrDefaultAsync();
-            if (principal == null) return new List<Vuelo>();
-
-            if (!string.IsNullOrWhiteSpace(tramo2Id) && ObjectId.TryParse(tramo2Id, out _) && tramo2Id != vueloPrincipalId)
+            if (principal == null)
             {
-                var v2 = await _mongo.Vuelos.Find(v => v._id == tramo2Id).FirstOrDefaultAsync();
-                if (v2 != null) return new List<Vuelo> { principal, v2 };
+                return (new List<Vuelo>(), "No se encontró el vuelo seleccionado.");
             }
 
-            if (!string.IsNullOrWhiteSpace(itinerarioId) && ObjectId.TryParse(itinerarioId, out _))
+            if (!string.IsNullOrWhiteSpace(tramo2Id))
             {
+                if (!ObjectId.TryParse(tramo2Id, out _) || tramo2Id == vueloPrincipalId)
+                {
+                    return (new List<Vuelo>(), "El segundo tramo indicado no es válido.");
+                }
+
+                var v2 = await _mongo.Vuelos.Find(v => v._id == tramo2Id).FirstOrDefaultAsync();
+                if (v2 == null)
+                {
+                    return (new List<Vuelo>(), "No se encontró el segundo tramo seleccionado.");
+                }
+
+                var (conexionValida, errorConexion) = Itinerario.ValidarConexionComercial(principal, v2);
+                if (!conexionValida)
+                {
+                    return (new List<Vuelo>(), errorConexion);
+                }
+
+                return (new List<Vuelo> { principal, v2 }, null);
+            }
+
+            if (!string.IsNullOrWhiteSpace(itinerarioId))
+            {
+                if (!ObjectId.TryParse(itinerarioId, out _))
+                {
+                    return (new List<Vuelo>(), "El itinerario indicado no es válido.");
+                }
+
                 var itin = await _mongo.Itinerarios.Find(i => i._id == itinerarioId).FirstOrDefaultAsync();
                 if (itin != null && itin.tramos.Count > 1)
                 {
@@ -28,12 +53,29 @@ namespace MoldeMVC_Core.Controllers
                     if (idx >= 0 && idx + 1 < ids.Count)
                     {
                         var v2 = await _mongo.Vuelos.Find(v => v._id == ids[idx + 1]).FirstOrDefaultAsync();
-                        if (v2 != null) return new List<Vuelo> { principal, v2 };
+                        if (v2 == null)
+                        {
+                            return (new List<Vuelo>(), "El segundo tramo del itinerario no existe.");
+                        }
+
+                        var (conexionValida, errorConexion) = Itinerario.ValidarConexionComercial(principal, v2);
+                        if (!conexionValida)
+                        {
+                            return (new List<Vuelo>(), errorConexion);
+                        }
+
+                        return (new List<Vuelo> { principal, v2 }, null);
                     }
                 }
             }
 
-            return new List<Vuelo> { principal };
+            if (Itinerario.EsTramoIndividualProhibidoGyeGps(principal))
+            {
+                return (new List<Vuelo>(),
+                    "Por política comercial, no se comercializan tramos individuales entre Guayaquil y Galápagos. Seleccione el itinerario integral UIO ↔ GPS.");
+            }
+
+            return (new List<Vuelo> { principal }, null);
         }
 
         private async Task<Reserva> ArmarSeleccionAsientoReservaAsync(
@@ -113,12 +155,17 @@ namespace MoldeMVC_Core.Controllers
                 return (false, "Alguno de los tramos seleccionados no está habilitado o no tiene aeronave asignada.");
             }
 
+            if (tramos.Count == 1 && Itinerario.EsTramoIndividualProhibidoGyeGps(tramos[0]))
+            {
+                return (false, "Por política comercial, no se comercializan tramos individuales entre Guayaquil y Galápagos.");
+            }
+
             if (tramos.Count > 1)
             {
-                var aeroIdsDistintos = tramos.Select(t => t.aeronave!.aeronaveId).Distinct().Count();
-                if (aeroIdsDistintos > 1)
+                var (conexionOk, errorConexion) = Itinerario.ValidarConexionComercial(tramos[0], tramos[1]);
+                if (!conexionOk)
                 {
-                    return (false, "Por política operativa, los tramos con escala deben operar con la misma aeronave.");
+                    return (false, errorConexion);
                 }
             }
 

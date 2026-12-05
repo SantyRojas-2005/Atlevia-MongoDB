@@ -1,4 +1,4 @@
-using System.Text.Json;
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using MoldeMVC_Core.Models;
 using MongoDB.Bson;
@@ -28,17 +28,10 @@ namespace MoldeMVC_Core.Controllers
             }
 
             pasajeros = Math.Clamp(pasajeros, 1, 7);
-            var tramos = await CargarTramosParaReservaAsync(id, itinerarioId, tramo2Id);
-            if (tramos.Count == 0)
+            var (tramos, errorTramos) = await CargarTramosParaReservaAsync(id, itinerarioId, tramo2Id);
+            if (!string.IsNullOrWhiteSpace(errorTramos) || tramos.Count == 0)
             {
-                return RedirectToAction("Buscar", "Vuelos", new { mensaje = "No se encontró el vuelo seleccionado." });
-            }
-
-            if (tramos.Count == 1 &&
-                ((tramos[0].ruta.origen.codigoIATA == "GYE" && tramos[0].ruta.destino.codigoIATA == "GPS") ||
-                 (tramos[0].ruta.origen.codigoIATA == "GPS" && tramos[0].ruta.destino.codigoIATA == "GYE")))
-            {
-                return RedirectToAction("Buscar", "Vuelos", new { mensaje = "Por política comercial, no se comercializan tramos individuales entre Guayaquil y Galápagos. Seleccione el itinerario integral UIO ↔ GPS." });
+                return RedirectToAction("Buscar", "Vuelos", new { mensaje = errorTramos ?? "No se encontró el vuelo seleccionado." });
             }
 
             if (tramos.Any(t => t.EsPasado))
@@ -72,17 +65,10 @@ namespace MoldeMVC_Core.Controllers
             }
 
             pasajerosCount = Math.Clamp(pasajerosCount, 1, 7);
-            var tramos = await CargarTramosParaReservaAsync(vueloPrincipalId, itinerarioId, tramo2Id);
-            if (tramos.Count == 0)
+            var (tramos, errorTramos) = await CargarTramosParaReservaAsync(vueloPrincipalId, itinerarioId, tramo2Id);
+            if (!string.IsNullOrWhiteSpace(errorTramos) || tramos.Count == 0)
             {
-                return RedirectToAction("Buscar", "Vuelos");
-            }
-
-            if (tramos.Count == 1 &&
-                ((tramos[0].ruta.origen.codigoIATA == "GYE" && tramos[0].ruta.destino.codigoIATA == "GPS") ||
-                 (tramos[0].ruta.origen.codigoIATA == "GPS" && tramos[0].ruta.destino.codigoIATA == "GYE")))
-            {
-                return RedirectToAction("Buscar", "Vuelos", new { mensaje = "Por política comercial, no se comercializan tramos individuales entre Guayaquil y Galápagos." });
+                return RedirectToAction("Buscar", "Vuelos", new { mensaje = errorTramos ?? "No se encontró el vuelo seleccionado." });
             }
 
             if (tramos.Any(t => t.EsPasado))
@@ -134,7 +120,7 @@ namespace MoldeMVC_Core.Controllers
             var reservaModelo = await ArmarPasajerosReservaAsync(sesion);
             if (reservaModelo.Tramos.Any(t => t.EsPasado))
             {
-                HttpContext.Session.Remove(SessionKeyReserva);
+                LimpiarSesionReserva();
                 return RedirectToAction("Buscar", "Vuelos", new { mensaje = "El vuelo seleccionado ya pasó su fecha u hora de salida." });
             }
 
@@ -158,7 +144,7 @@ namespace MoldeMVC_Core.Controllers
 
             if (tramos.Any(t => t.EsPasado))
             {
-                HttpContext.Session.Remove(SessionKeyReserva);
+                LimpiarSesionReserva();
                 return RedirectToAction("Buscar", "Vuelos", new { mensaje = "El vuelo seleccionado ya pasó su fecha u hora de salida." });
             }
 
@@ -207,7 +193,7 @@ namespace MoldeMVC_Core.Controllers
             var reservaModelo = await ArmarConfirmarReservaAsync(sesion);
             if (reservaModelo.Tramos.Any(t => t.EsPasado))
             {
-                HttpContext.Session.Remove(SessionKeyReserva);
+                LimpiarSesionReserva();
                 return RedirectToAction("Buscar", "Vuelos", new { mensaje = "El vuelo seleccionado ya pasó su fecha u hora de salida." });
             }
 
@@ -383,7 +369,7 @@ namespace MoldeMVC_Core.Controllers
                     });
                 }
 
-                HttpContext.Session.Remove(SessionKeyReserva);
+                LimpiarSesionReserva();
 
                 if (string.Equals(form.AccionConfirmacion, "pagar", StringComparison.OrdinalIgnoreCase))
                 {
@@ -398,15 +384,146 @@ namespace MoldeMVC_Core.Controllers
             }
         }
 
-        private void GuardarSesionReserva(ReservaEnCursoSession sesion) =>
-            HttpContext.Session.SetString(SessionKeyReserva, JsonSerializer.Serialize(sesion));
+        private void GuardarSesionReserva(ReservaEnCursoSession sesion)
+        {
+            LimpiarSesionReserva();
+
+            var s = HttpContext.Session;
+            s.SetString($"{SessionKeyReserva}:VueloPrincipalId", sesion.VueloPrincipalId ?? string.Empty);
+            s.SetString($"{SessionKeyReserva}:ItinerarioId", sesion.ItinerarioId ?? string.Empty);
+            s.SetInt32($"{SessionKeyReserva}:EsEscala", sesion.EsEscala ? 1 : 0);
+            s.SetInt32($"{SessionKeyReserva}:PasajerosCount", sesion.PasajerosCount);
+
+            s.SetInt32($"{SessionKeyReserva}:TramosCount", sesion.TramoVueloIds.Count);
+            for (int i = 0; i < sesion.TramoVueloIds.Count; i++)
+            {
+                s.SetString($"{SessionKeyReserva}:Tramo:{i}", sesion.TramoVueloIds[i]);
+            }
+
+            int idxAsiento = 0;
+            foreach (var par in sesion.AsientosPorPasajeroTramo)
+            {
+                s.SetString($"{SessionKeyReserva}:AsientoKey:{idxAsiento}", par.Key);
+                s.SetInt32($"{SessionKeyReserva}:AsientoVal:{idxAsiento}", par.Value);
+                idxAsiento++;
+            }
+            s.SetInt32($"{SessionKeyReserva}:AsientosCount", idxAsiento);
+
+            s.SetInt32($"{SessionKeyReserva}:PasajerosDatosCount", sesion.Pasajeros.Count);
+            for (int i = 0; i < sesion.Pasajeros.Count; i++)
+            {
+                var p = sesion.Pasajeros[i];
+                var tipoCod = !string.IsNullOrWhiteSpace(p.tipoDocumentoCodigo)
+                    ? p.tipoDocumentoCodigo
+                    : p.tipoDocumento?.codigo ?? "CEDULA";
+                var tipoDesc = p.tipoDocumento?.descripcion
+                    ?? (tipoCod == "PASAPORTE" ? "Pasaporte" : "Cédula de identidad");
+
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:TipoDocCodigo", tipoCod);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:TipoDocDesc", tipoDesc);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:NumeroDocumento", p.numeroDocumento ?? string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:Nombres", p.nombres ?? string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:Apellidos", p.apellidos ?? string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:FechaNacimiento",
+                    p.fechaNacimiento.HasValue
+                        ? p.fechaNacimiento.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                        : string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:Correo", p.correo ?? string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:Telefono", p.telefono ?? string.Empty);
+                s.SetString($"{SessionKeyReserva}:Pas:{i}:AsientosResumen", p.AsientosResumen ?? string.Empty);
+            }
+        }
 
         private ReservaEnCursoSession? LeerSesionReserva()
         {
-            var json = HttpContext.Session.GetString(SessionKeyReserva);
-            return string.IsNullOrEmpty(json)
-                ? null
-                : JsonSerializer.Deserialize<ReservaEnCursoSession>(json);
+            var s = HttpContext.Session;
+            var vueloPrincipalId = s.GetString($"{SessionKeyReserva}:VueloPrincipalId");
+            if (string.IsNullOrEmpty(vueloPrincipalId))
+            {
+                return null;
+            }
+
+            var itinerarioId = s.GetString($"{SessionKeyReserva}:ItinerarioId");
+            var sesion = new ReservaEnCursoSession
+            {
+                VueloPrincipalId = vueloPrincipalId,
+                ItinerarioId = string.IsNullOrWhiteSpace(itinerarioId) ? null : itinerarioId,
+                EsEscala = (s.GetInt32($"{SessionKeyReserva}:EsEscala") ?? 0) == 1,
+                PasajerosCount = s.GetInt32($"{SessionKeyReserva}:PasajerosCount") ?? 1
+            };
+
+            int tramosCount = s.GetInt32($"{SessionKeyReserva}:TramosCount") ?? 0;
+            for (int i = 0; i < tramosCount; i++)
+            {
+                var tid = s.GetString($"{SessionKeyReserva}:Tramo:{i}");
+                if (!string.IsNullOrWhiteSpace(tid))
+                {
+                    sesion.TramoVueloIds.Add(tid);
+                }
+            }
+
+            int asientosCount = s.GetInt32($"{SessionKeyReserva}:AsientosCount") ?? 0;
+            for (int i = 0; i < asientosCount; i++)
+            {
+                var key = s.GetString($"{SessionKeyReserva}:AsientoKey:{i}");
+                var val = s.GetInt32($"{SessionKeyReserva}:AsientoVal:{i}");
+                if (!string.IsNullOrWhiteSpace(key) && val.HasValue)
+                {
+                    sesion.AsientosPorPasajeroTramo[key] = val.Value;
+                }
+            }
+
+            int pasajerosDatosCount = s.GetInt32($"{SessionKeyReserva}:PasajerosDatosCount") ?? 0;
+            for (int i = 0; i < pasajerosDatosCount; i++)
+            {
+                var tipoCod = s.GetString($"{SessionKeyReserva}:Pas:{i}:TipoDocCodigo") ?? "CEDULA";
+                var tipoDesc = s.GetString($"{SessionKeyReserva}:Pas:{i}:TipoDocDesc")
+                    ?? (tipoCod == "PASAPORTE" ? "Pasaporte" : "Cédula de identidad");
+                var fechaTexto = s.GetString($"{SessionKeyReserva}:Pas:{i}:FechaNacimiento");
+                DateTime? fechaNac = DateTime.TryParseExact(
+                    fechaTexto,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var fParsed)
+                    ? fParsed
+                    : null;
+
+                var correo = s.GetString($"{SessionKeyReserva}:Pas:{i}:Correo");
+                var telefono = s.GetString($"{SessionKeyReserva}:Pas:{i}:Telefono");
+
+                sesion.Pasajeros.Add(new Pasajero
+                {
+                    tipoDocumentoCodigo = tipoCod,
+                    tipoDocumento = new TipoDocumento
+                    {
+                        codigo = tipoCod,
+                        descripcion = tipoDesc
+                    },
+                    numeroDocumento = s.GetString($"{SessionKeyReserva}:Pas:{i}:NumeroDocumento") ?? string.Empty,
+                    nombres = s.GetString($"{SessionKeyReserva}:Pas:{i}:Nombres") ?? string.Empty,
+                    apellidos = s.GetString($"{SessionKeyReserva}:Pas:{i}:Apellidos") ?? string.Empty,
+                    fechaNacimiento = fechaNac,
+                    correo = string.IsNullOrWhiteSpace(correo) ? null : correo,
+                    telefono = string.IsNullOrWhiteSpace(telefono) ? null : telefono,
+                    AsientosResumen = s.GetString($"{SessionKeyReserva}:Pas:{i}:AsientosResumen") ?? string.Empty
+                });
+            }
+
+            return sesion;
+        }
+
+        private void LimpiarSesionReserva()
+        {
+            var s = HttpContext.Session;
+            var prefijo = $"{SessionKeyReserva}:";
+            var claves = s.Keys
+                .Where(k => k == SessionKeyReserva || k.StartsWith(prefijo, StringComparison.Ordinal))
+                .ToList();
+            foreach (var clave in claves)
+            {
+                s.Remove(clave);
+            }
         }
     }
 }
